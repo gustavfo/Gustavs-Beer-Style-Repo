@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Øltyper</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="oltype-kort.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topp">
+  <a class="logo" href="#/">Øltyper</a>
+  <form class="sokefelt" id="sokeskjema" role="search" autocomplete="off">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input type="search" id="q" placeholder="Søk etter navn, kode, tekst eller eksempeløl  ( / )" aria-label="Søk">
+    <button type="button" id="filterknapp" class="filterknapp" aria-expanded="false" aria-controls="filtre">Filtre<span id="filterantall"></span></button>
+  </form>
+</header>
+
+<section class="filtre" id="filtre" hidden>
+  <fieldset>
+    <legend>Kilder</legend>
+    <div id="kildevalg" class="kildevalg"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Utvalg</legend>
+    <label><input type="checkbox" id="f-nyeste" checked> Bare nyeste utgave av hver kilde</label>
+    <label><input type="checkbox" id="f-tekst" checked> Søk også i beskrivelser og eksempler</label>
+    <label><input type="checkbox" id="f-vanlige"> Skjul tillegg, samlekategorier og overordnede</label>
+  </fieldset>
+  <fieldset>
+    <legend>Verdi innenfor typens spenn</legend>
+    <div class="tallfelt">
+      <label>Alkohol % <input type="text" inputmode="decimal" id="f-abv" placeholder="5,2"></label>
+      <label>IBU <input type="text" inputmode="decimal" id="f-ibu" placeholder="35"></label>
+      <label>EBC <input type="text" inputmode="decimal" id="f-ebc" placeholder="12"></label>
+      <label>OG <input type="text" inputmode="decimal" id="f-og" placeholder="1050"></label>
+    </div>
+  </fieldset>
+  <button type="button" id="nullstill" class="lenkeknapp">Nullstill filtre</button>
+</section>
+
+<div class="ramme">
+  <nav class="side" id="side" aria-label="Utgaver og typer"></nav>
+  <main id="hoved" tabindex="-1"></main>
+</div>
+
+<script src="oltype-kort.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

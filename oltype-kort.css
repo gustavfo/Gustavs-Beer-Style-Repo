@@ -1,0 +1,132 @@
+/* Øltypekort – stiler. Alt er avgrenset til .oltype-kort, så filen kan tas inn på andre sider. */
+
+.oltype-kort {
+  --ok-flate: #ffffff;
+  --ok-tekst: #1f1e1d;
+  --ok-dempet: #66655f;
+  --ok-svak: #8a8983;
+  --ok-kant: rgba(0, 0, 0, 0.12);
+  --ok-kant-sterk: rgba(0, 0, 0, 0.45);
+  --ok-felt: #f1efe8;
+  --ok-aksent-bg: #e6f1fb;
+  --ok-aksent: #185fa5;
+
+  box-sizing: border-box;
+  max-width: 820px;
+  margin: 0 auto 24px;
+  padding: 20px 22px;
+  background: var(--ok-flate);
+  color: var(--ok-tekst);
+  border: 0.5px solid var(--ok-kant);
+  border-radius: 12px;
+  font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  .oltype-kort {
+    --ok-flate: #262624;
+    --ok-tekst: #f1efe8;
+    --ok-dempet: #b4b2a9;
+    --ok-svak: #8f8d86;
+    --ok-kant: rgba(255, 255, 255, 0.14);
+    --ok-kant-sterk: rgba(255, 255, 255, 0.5);
+    --ok-felt: #34332f;
+    --ok-aksent-bg: #0c447c;
+    --ok-aksent: #b5d4f4;
+  }
+}
+.oltype-kort *, .oltype-kort *::before, .oltype-kort *::after { box-sizing: inherit; }
+
+/* Hode */
+.ok-hode { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ok-gruppe { font-size: 12px; color: var(--ok-dempet); margin-bottom: 4px; }
+.ok-tittel { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ok-kode { font: 13px ui-monospace, "Cascadia Mono", Consolas, monospace; padding: 2px 8px; border-radius: 8px; background: var(--ok-aksent-bg); color: var(--ok-aksent); }
+.ok-navn { font-size: 20px; font-weight: 500; margin: 0; line-height: 1.3; }
+.ok-alt, .ok-forelder { font-size: 13px; color: var(--ok-dempet); margin-top: 4px; }
+.ok-stikkord { margin-top: 8px; }
+.ok-stikkord span { display: inline-block; font-size: 11px; padding: 1px 7px; margin: 0 4px 4px 0; border: 0.5px solid var(--ok-kant-sterk); border-radius: 4px; color: var(--ok-dempet); }
+.ok-kilde { text-align: right; font-size: 12px; color: var(--ok-dempet); line-height: 1.5; flex-shrink: 0; }
+.ok-kilde strong { display: block; font-weight: 500; color: var(--ok-tekst); }
+
+/* Tall */
+.ok-tall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 16px 0; }
+.ok-tall > div { background: var(--ok-felt); border-radius: 8px; padding: 8px 10px; }
+.ok-tall .ok-l { font-size: 11px; color: var(--ok-dempet); }
+.ok-tall .ok-v { font-size: 15px; font-weight: 500; margin-top: 2px; white-space: nowrap; }
+.ok-tall .ok-s { font-size: 12px; color: var(--ok-dempet); white-space: nowrap; }
+
+/* Tekst */
+.ok-innledning { border-top: 0.5px solid var(--ok-kant); padding-top: 12px; margin-bottom: 18px; }
+.ok-ingress { font-size: 16px; font-weight: 500; line-height: 1.5; }
+.ok-tekst { font-size: 14px; line-height: 1.55; margin: 0 0 8px; white-space: pre-line; }
+.ok-tekst:last-child { margin-bottom: 0; }
+.ok-rutenett { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+.ok-hel { margin-top: 18px; }
+.ok-overskrift { font-size: 15px; font-weight: 500; margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--ok-kant-sterk); }
+.ok-seksjon { break-inside: avoid; }
+
+/* Farge */
+.ok-farge { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; }
+.ok-stripe { display: flex; border-radius: 5px; overflow: hidden; border: 0.5px solid var(--ok-kant); }
+.ok-stripe span { width: 22px; height: 22px; }
+.ok-farge-v { font-size: 14px; font-weight: 500; }
+.ok-farge-s { font-size: 13px; color: var(--ok-dempet); }
+
+/* Eksempler */
+.ok-eksempel { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; padding: 4px 6px 4px 10px; margin: 0 6px 6px 0; border-radius: 8px; background: var(--ok-felt); }
+.ok-eksempel .ok-note { color: var(--ok-dempet); }
+.ok-eksempel a { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 5px; color: var(--ok-aksent); }
+.ok-eksempel a:hover { background: var(--ok-kant); }
+.ok-eksempel svg { width: 15px; height: 15px; }
+
+/* Sammenfoldede lange deler */
+.ok-mer { margin-top: 14px; }
+.ok-mer-knapp { display: flex; align-items: baseline; gap: 8px; width: 100%; margin: 0; padding: 8px 0; border: 0; border-top: 0.5px dashed var(--ok-kant-sterk); background: none; color: var(--ok-aksent); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.ok-mer-knapp:hover .ok-mer-tekst { text-decoration: underline; }
+.ok-mer-knapp:focus-visible { outline: 2px solid var(--ok-aksent); outline-offset: 2px; }
+.ok-mer-prikker { font-weight: 500; letter-spacing: 1px; }
+.ok-mer-tekst { font-weight: 500; flex-shrink: 0; }
+.ok-mer-navn { color: var(--ok-dempet); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ok-mer-innhold > .ok-hel:first-child { margin-top: 4px; }
+
+/* Tillegg (supplements): stoff fra en annen kilde enn utgaven selv */
+.ok-tillegg { margin-top: 18px; padding: 12px 14px; border: 1px dashed var(--ok-aksent); border-radius: 8px; background: color-mix(in srgb, var(--ok-aksent-bg) 35%, transparent); break-inside: avoid; }
+.ok-tillegg-hode { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; cursor: pointer; list-style: none; }
+.ok-tillegg-hode::-webkit-details-marker { display: none; }
+.ok-tillegg-pil { font-size: 9px; color: var(--ok-aksent); transition: transform 0.15s; }
+.ok-tillegg[open] > .ok-tillegg-hode { margin-bottom: 8px; }
+.ok-tillegg[open] > .ok-tillegg-hode .ok-tillegg-pil { transform: rotate(90deg); }
+.ok-tillegg-merke { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; padding: 1px 8px; border-radius: 4px; background: var(--ok-aksent-bg); color: var(--ok-aksent); }
+.ok-tillegg-tittel { font-size: 15px; font-weight: 500; }
+.ok-tillegg-info, .ok-tillegg-navn { font-size: 12px; color: var(--ok-dempet); }
+.ok-tillegg-navn { margin-bottom: 8px; }
+.ok-tillegg-tall { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 10px; }
+.ok-tillegg-felt { font-size: 13px; padding: 3px 10px; border-radius: 8px; background: var(--ok-flate); border: 0.5px solid var(--ok-kant); }
+.ok-tillegg-felt .ok-l { color: var(--ok-dempet); }
+.ok-tillegg-felt .ok-v { font-weight: 500; }
+.ok-tillegg-avvik { margin-left: 6px; font-size: 12px; color: var(--ok-aksent); }
+.ok-tillegg-nett { margin-top: 10px; gap: 12px 20px; }
+.ok-tillegg-overskrift { font-size: 13px; font-weight: 500; margin: 0 0 4px; padding-bottom: 2px; border-bottom: 0.5px solid var(--ok-kant-sterk); }
+.ok-tillegg-dl { display: grid; grid-template-columns: minmax(90px, 34%) 1fr; gap: 2px 10px; margin: 0; font-size: 13px; line-height: 1.45; }
+.ok-tillegg-dl dt { color: var(--ok-dempet); }
+.ok-tillegg-dl dd { margin: 0; white-space: pre-line; }
+.ok-tillegg-lang { margin-top: 12px; }
+.ok-tillegg .ok-tekst { font-size: 13px; }
+.ok-tillegg-fot { margin-top: 10px; font-size: 12px; }
+.ok-tillegg-fot a { color: var(--ok-aksent); }
+
+/* Fot */
+.ok-fot { margin-top: 14px; padding-top: 10px; border-top: 0.5px solid var(--ok-kant); font-size: 12px; color: var(--ok-svak); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 600px) {
+  .ok-tall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ok-rutenett { grid-template-columns: 1fr; }
+  .ok-hode { flex-direction: column; }
+  .ok-kilde { text-align: left; }
+}
+@media print {
+  .oltype-kort { break-inside: avoid-page; border-color: #999; }
+  .ok-eksempel a { display: none; }
+  .ok-mer-innhold[hidden] { display: block !important; }
+  .ok-mer-knapp { display: none; }
+}
