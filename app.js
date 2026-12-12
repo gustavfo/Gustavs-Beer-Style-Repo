@@ -596,6 +596,80 @@
     return h("span", { class: "merke fit", title: "Kildetypen " + FIT_TEKST[fit] }, FIT[fit] || fit);
   }
 
+  // ------------------------------------------------------------ eksperiment
+  // «Test: Numerisk beskrivelse» på ølstilsidene. Dataene lages i Experimental/ (se
+  // Experimental/README.md) og finnes bare når bygget fant Experimental/Web/numerisk.json.
+  // Uten dem gir OltyperData.numerisk null, og ingenting vises.
+  const NUM_SEKSJON = { aroma: "A", flavor: "S", malt: "M", hops: "H", bitterness: "B", fermentation: "G" };
+  const NUM_SEKSJON_NAVN = { aroma: "aroma", flavor: "smak", malt: "malt", hops: "humle", bitterness: "bitterhet", fermentation: "gjæring" };
+  const NUM_MAATE = { typical: "gjerne", optional: "kan", conditional: "betinget" };
+
+  function numeriskVerdi(e) {
+    if (e.forbud) return "forbud";
+    if (e.tak) return "under " + e.max;
+    if (e.max == null) return "nevnt";
+    return e.min === e.max ? String(e.min) : e.min + "–" + e.max;
+  }
+
+  function numeriskStrek(e) {
+    if (e.max == null) return null;
+    const fra = e.forbud || e.tak ? 0 : e.min, til = e.max;
+    return h("span", { class: "num-strek" + (e.tak ? " num-tak" : "") + (e.forbud ? " num-forbud" : "") },
+      h("i", { style: `left:${Math.min(fra * 10, 94)}%;width:${Math.max(6, (til - fra) * 10)}%` }));
+  }
+
+  function numeriskCelle(liste) {
+    // Like verdier i flere seksjoner (aroma og smak) slås sammen: «A S 2–4».
+    const grupper = new Map();
+    for (const e of liste || []) {
+      const nokkel = numeriskVerdi(e) + "|" + (e.maate || "");
+      if (!grupper.has(nokkel)) grupper.set(nokkel, []);
+      grupper.get(nokkel).push(e);
+    }
+    return h("td", { class: "num-celle" }, [...grupper.values()].map((g) => {
+      const e = g[0];
+      const tittel = g.map((x) => (NUM_SEKSJON_NAVN[x.s] || x.s) + (x.ord ? " (" + x.ord + ")" : "") + ": «" + x.sitat + "»").join("\n");
+      return h("div", { class: "num-verdi" + (e.forbud ? " num-forbudt" : ""), title: tittel },
+        h("span", { class: "num-seksjon" }, [...new Set(g.map((x) => NUM_SEKSJON[x.s] || x.s))].join(" ")),
+        numeriskStrek(e),
+        h("span", { class: "num-tall" }, numeriskVerdi(e)),
+        e.maate ? h("span", { class: "num-maate" }, NUM_MAATE[e.maate] || e.maate) : null);
+    }));
+  }
+
+  function numeriskKort(num, kilder) {
+    const rekke = num.kilder.slice().sort((a, b) => kilder.indexOf(a.kilde) - kilder.indexOf(b.kilde));
+    const navn = (id) => (num.begreper[id] || {}).navn || id;
+    const rader = [];
+    let gruppe = null;
+    for (const r of num.rader) {
+      // Overskrift for gruppen (toppbegrepet), men ikke når gruppen bare er begrepet selv
+      if (r.gruppe !== gruppe) {
+        gruppe = r.gruppe;
+        const iGruppe = num.rader.filter((x) => x.gruppe === gruppe);
+        if (iGruppe.length > 1 || iGruppe[0].begrep !== gruppe)
+          rader.push(h("tr", { class: "num-gruppe" }, h("td", { colspan: rekke.length + 1 }, navn(gruppe))));
+      }
+      const dybde = ((num.begreper[r.begrep] || {}).sti || [r.begrep]).length - 1;
+      rader.push(h("tr", null,
+        h("td", { class: "num-begrep", style: dybde ? `padding-left:${8 + dybde * 14}px` : null, title: (num.begreper[r.begrep] || {}).en }, navn(r.begrep)),
+        rekke.map((k) => numeriskCelle(r.celler[k.stil]))));
+    }
+    return h("details", { class: "detaljkort numerisk" },
+      h("summary", null, "Test: Numerisk beskrivelse"),
+      h("div", { class: "detaljinnhold" },
+        h("p", { class: "tips", style: "font-size:13px;margin:0 0 8px" },
+          "Eksperiment. Tallene er avledet av kildenes mengdeord («fraværende», «svak», «low», «medium» …) etter skalaen i ",
+          num.meta.skala, ", fra 0 til 10. De er en rangering, ikke en måling. «under» er et tak, «forbud» betyr at kilden sier det ikke skal forekomme, og «nevnt» at kilden nevner det uten mengdeord. ",
+          "A = aroma, S = smak; M, H, B og G er BAs malt, humle, bitterhet og gjæring. Hold musa over en verdi for kildens ordlyd. ",
+          "Forslagene er ikke gjennomgått. Generert " + num.meta.generert + "."),
+        h("div", { class: "tabellramme" }, h("table", { class: "famkart num-tabell" },
+          h("thead", null, h("tr", null, h("th", { class: "num-begrep" }, "Begrep"),
+            rekke.map((k) => h("th", { class: "num-kilde" },
+              h("a", { href: typeHref(k.stil), title: k.navn || k.stil }, k.kilde + (k.kode ? " " + k.kode : "")), fitMerke(k.fit))))),
+          h("tbody", null, rader)))));
+  }
+
 
 
   // «A», «A og B», «A, B og C»
@@ -940,6 +1014,9 @@
       kortknapp.remove();
     });
     deler.push(h("div", { class: "knapperad ikke-utskrift", style: "margin:24px 0 14px" }, kortknapp));
+    // Eksperiment: vises bare når bygget har tatt med Experimental (se numeriskKort)
+    const num = await OltyperData.numerisk(bid).catch(() => null);
+    if (num) deler.push(numeriskKort(num, kilder));
     if (detaljer.length) deler.push(h("details", { class: "detaljkort" }, h("summary", null, "Detaljert informasjon"), h("div", { class: "detaljinnhold" }, detaljer)));
     vis(topp, h("div", { class: "innhold bred" }, deler), kortboks);
     window.scrollTo(0, 0);
@@ -1754,7 +1831,31 @@
 
   // ------------------------------------------------------------ ruting
 
+  // Sidevisninger til Google Tag Manager. Siden bytter innhold med adressen etter «#», og det
+  // regner ikke Google Analytics som en ny side. Hver visning sendes derfor som hendelsen
+  // «sidebytte», med en adresse der «#/» er tatt bort (…/t/NB-2025:12A), så rapportene får
+  // én side per type, ølstil og søk. Venter litt, så et søk som skrives inn, blir én visning.
+  // dataLayer finnes bare når Tag Manager er lastet (på nett, ikke fra disken).
+  let sidebytteTimer = null;
+  function meldSidebytte() {
+    if (!window.dataLayer) return;
+    clearTimeout(sidebytteTimer);
+    sidebytteTimer = setTimeout(() => {
+      const rest = (location.hash || "#/").replace(/^#\/?/, "");
+      const mappe = location.pathname.replace(/index\.html$/, "").replace(/\/?$/, "/");
+      window.dataLayer.push({
+        event: "sidebytte",
+        side_adresse: location.origin + mappe + rest,
+        side_tittel: document.title,
+      });
+    }, 1000);
+  }
+
   async function ruter() {
+    try { await visRute(); } finally { meldSidebytte(); }
+  }
+
+  async function visRute() {
     const hash = location.hash || "#/";
     try {
       if (hash.startsWith("#/s?") || hash === "#/s") {

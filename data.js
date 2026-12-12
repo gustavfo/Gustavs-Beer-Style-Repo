@@ -5,6 +5,7 @@
      data/utgave/<utgave>.js     en hel utgave (formatet i Documentation/editions.md)
      data/overganger/<kilde>.js  overgangene mellom utgavene til en kilde (Documentation/transitions.md)
      data/olstiler.js            ølstiler, familier, samlekategorier og tillegg (Documentation/beer-styles.md m.fl.)
+     data/eksperiment.js         bare når Experimental finnes: tallene til «Test: Numerisk beskrivelse»
 
    Hver fil kaller oltyperData(navn, innhold). Det virker også når siden åpnes rett fra disken. */
 const OltyperData = (function () {
@@ -894,6 +895,15 @@ const OltyperData = (function () {
       return krev(tilleggInfo(mid), "Ukjent tillegg " + mid);
     },
     async samlekategorier() { await klarOlstiler(); return samleroversikt(); },
+    /* Eksperiment (Experimental/README.md): «Test: Numerisk beskrivelse» for en ølstil, eller null
+       når bygget ikke har data/eksperiment.js eller ølstilen ikke har tall. */
+    async numerisk(bid) {
+      await klarGrunnlag();
+      if (!G.eksperiment) return null;
+      const d = await hentFil("eksperiment");
+      const o = d.olstiler[bid];
+      return o ? Object.assign({ meta: d.meta, begreper: d.begreper }, o) : null;
+    },
     /* Bare for testene: bytt ut hvordan skriptfilene hentes. */
     _lastMed(f) { lastSkript = f; },
   };

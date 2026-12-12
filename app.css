@@ -437,3 +437,22 @@ table.sammenhenger td:nth-child(2) { white-space: nowrap; }
 .merke.kind-olstil { background: var(--aksent-bg); color: var(--aksent); }
 .ol-engelsk { font-size: 15px; font-weight: 400; color: var(--svak); margin-left: 10px; }
 table.navnetabell td:first-child { width: 110px; }
+
+/* Eksperiment: «Test: Numerisk beskrivelse» på ølstilsidene (Experimental/README.md).
+   Brukes bare når bygget har tatt med data/eksperiment.js. */
+.numerisk > summary { color: var(--dempet); }
+.num-tabell { font-size: 13px; }
+.num-tabell th.num-kilde { white-space: nowrap; font-weight: 600; }
+.num-tabell td, .num-tabell th { vertical-align: top; text-align: left; }
+.num-tabell .num-begrep { white-space: nowrap; }
+.num-tabell tr.num-gruppe td { background: var(--felt); color: var(--dempet); font-size: 12px; font-weight: 600; padding-top: 6px; }
+.num-celle { min-width: 92px; }
+.num-verdi { display: flex; align-items: center; gap: 5px; white-space: nowrap; line-height: 1.6; cursor: help; }
+.num-seksjon { color: var(--svak); font-size: 11px; min-width: 22px; }
+.num-tall { font-variant-numeric: tabular-nums; }
+.num-maate { color: var(--dempet); font-size: 11px; }
+.num-forbudt .num-tall { color: var(--rod); }
+.num-strek { position: relative; display: inline-block; width: 50px; height: 6px; border-radius: 3px; background: var(--kant); flex: none; }
+.num-strek i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--aksent); }
+.num-strek.num-tak i { background: repeating-linear-gradient(90deg, var(--aksent) 0 3px, transparent 3px 5px); }
+.num-strek.num-forbud i { background: var(--rod); }
