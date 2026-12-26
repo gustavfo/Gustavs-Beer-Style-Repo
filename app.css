@@ -121,6 +121,7 @@ h2.del { font-size: 16px; font-weight: 600; margin: 28px 0 10px; }
 .mcp li { margin: 4px 0; }
 .mcp-boks { background: var(--flate); border: 0.5px solid var(--kant); border-radius: 12px; padding: 12px 16px; margin: 16px 0; }
 .mcp-boks .tips { font-size: 13px; margin-bottom: 4px; }
+.mcp-eksempel summary { cursor: pointer; color: var(--aksent); }
 .mcp-adresse { font: 14px ui-monospace, "Cascadia Mono", Consolas, monospace; background: var(--felt); border-radius: 7px; padding: 5px 10px; overflow-wrap: anywhere; }
 
 /* Typeliste (utgave og søk) */

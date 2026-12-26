@@ -215,7 +215,7 @@
     if (utgaveInfo.samlekategorier) {
       deler.push(h("div", { class: "sidemeny enkel" }, h("a", { href: "#/saml", "data-fam": "saml", class: "sidetopp" }, h("span", null, "Samlekategorier"), h("span", { class: "antall" }, utgaveInfo.samlekategorier))));
     }
-    deler.push(h("div", { class: "sidemeny enkel" }, h("a", { href: "#/mcp", "data-fam": "mcp", class: "sidetopp" }, h("span", null, "Bruk i Claude (MCP)"))));
+    deler.push(h("div", { class: "sidemeny enkel" }, h("a", { href: "#/mcp", "data-fam": "mcp", class: "sidetopp" }, h("span", null, "MCP-server"))));
     boks.replaceChildren(...deler);
     markerAktivFamilie();
   }
@@ -326,8 +326,8 @@
           h("div", { class: "tips", style: "font-size:13px" }, "Kildenes plass for øl som ikke har en egen type, og hvilke familier og øltyper de samler.")) : null) : null,
       h("div", { class: "kildekort" }, kort),
       h("div", { class: "kildekort" }, h("div", { class: "bred" },
-        h("h3", null, h("a", { href: "#/mcp" }, "Bruk typedefinisjonene i Claude")),
-        h("div", { class: "tips", style: "font-size:13px" }, "En åpen MCP-server lar deg spørre om øltypene med egne ord i Claude og andre KI-verktøy: sammenligne kilder, plassere en oppskrift eller se hva som er endret mellom utgaver.")))));
+        h("h3", null, h("a", { href: "#/mcp" }, "Bruk typedefinisjonene med KI")),
+        h("div", { class: "tips", style: "font-size:13px" }, "En åpen MCP-server lar deg spørre om øltypene med egne ord i et KI-verktøy: sammenligne kilder, plassere en oppskrift eller se hva som er endret mellom utgaver.")))));
   }
 
   // ------------------------------------------------------------ utgave
@@ -1842,7 +1842,7 @@
 
   function visMcp() {
     settAktiv(null, null, "mcp");
-    document.title = "Bruk i Claude (MCP) – Øltyper";
+    document.title = "MCP-server – Øltyper";
     const adresse = h("code", { class: "mcp-adresse" }, MCP_ADRESSE);
     const kopier = h("button", { type: "button", class: "knapp", onclick: async () => {
       try {
@@ -1857,8 +1857,8 @@
     const ui = (t) => h("b", { lang: "en" }, t);
     vis(h("div", { class: "innhold mcp" },
       h("div", { class: "sti" }, h("a", { href: "#/" }, "Øltyper"), h("span", { class: "skille" }, "›"), h("span", null, "MCP-server")),
-      h("h1", null, "Bruk typedefinisjonene i Claude"),
-      h("p", null, "Typedefinisjonene på dette nettstedet finnes også som en MCP-server. Koble den til Claude eller et annet KI-verktøy som støtter MCP, så kan du stille spørsmål med egne ord og få svar hentet fra kildenes definisjoner."),
+      h("h1", null, "Bruk typedefinisjonene med KI"),
+      h("p", null, "Typedefinisjonene på dette nettstedet finnes også som en MCP-server. Koble den til et KI-verktøy som støtter MCP, så kan du stille spørsmål med egne ord og få svar hentet fra kildenes definisjoner."),
       h("div", { class: "mcp-boks" }, h("div", { class: "tips" }, "Serverens adresse"), h("div", { class: "knapperad" }, adresse, kopier)),
       h("p", { class: "tips" }, "Serveren er åpen, krever ingen innlogging og kan bare leses fra. Adressen er laget for KI-verktøy og viser ingen side i nettleseren."),
       h("h2", { class: "del" }, "Hva du kan spørre om"),
@@ -1868,16 +1868,17 @@
         h("li", null, "Hva er endret i Norbryggs typedefinisjoner fra 2024 til 2025?"),
         h("li", null, "Hvilke øltyper beskriver de andre kildene, men ikke Norbrygg?"),
         h("li", null, "Lag et kort dommerark for BJCP 10A Weissbier.")),
-      h("h2", { class: "del" }, "Koble til i Claude"),
-      h("ol", null,
-        h("li", null, "Åpne ", h("a", { href: "https://claude.ai/customize/connectors", target: "_blank", rel: "noopener" }, "siden for koblinger i Claude"), "."),
-        h("li", null, "Velg ", ui("+ Add"), " og så ", ui("Add custom connector"), "."),
-        h("li", null, "Lim inn adressen over og velg ", ui("Continue"), "."),
-        h("li", null, "Se at innloggingen under ", ui("Sign-in method"), " står på ", ui("No sign-in"), ", og velg ", ui("Add"), ".")),
-      h("p", { class: "tips" }, "Med gratisversjonen av Claude kan du ha én slik kobling. På Team og Enterprise må en eier av organisasjonen legge den til først. Menyene kan endre seg; se ",
-        h("a", { href: MCP_HJELP, target: "_blank", rel: "noopener" }, "Claudes egen veiledning"), " (på engelsk)."),
-      h("h2", { class: "del" }, "Andre KI-verktøy"),
-      h("p", null, "Bruk samme adresse i verktøy som kan koble til en ekstern MCP-server over HTTP («Streamable HTTP»), uten innlogging."),
+      h("h2", { class: "del" }, "Koble til"),
+      h("p", null, "Bruk adressen i et KI-verktøy som kan koble til en ekstern MCP-server over HTTP («Streamable HTTP»). Velg tilkobling uten innlogging. Hvor du legger den inn, varierer; se etter «MCP», «koblinger» eller «connectors» i innstillingene."),
+      h("details", { class: "mcp-eksempel" },
+        h("summary", null, "Eksempel: Claude"),
+        h("ol", null,
+          h("li", null, "Åpne ", h("a", { href: "https://claude.ai/customize/connectors", target: "_blank", rel: "noopener" }, "siden for koblinger"), "."),
+          h("li", null, "Velg ", ui("+ Add"), " og så ", ui("Add custom connector"), "."),
+          h("li", null, "Lim inn adressen over og velg ", ui("Continue"), "."),
+          h("li", null, "Se at innloggingen under ", ui("Sign-in method"), " står på ", ui("No sign-in"), ", og velg ", ui("Add"), ".")),
+        h("p", { class: "tips" }, "Gratisversjonen kan ha én slik kobling. På Team og Enterprise må en eier av organisasjonen legge den til først. Menyene kan endre seg; se ",
+          h("a", { href: MCP_HJELP, target: "_blank", rel: "noopener" }, "veiledningen"), " (på engelsk).")),
       h("h2", { class: "del" }, "Greit å vite"),
       h("ul", null,
         h("li", null, "Serveren har alle utgavene og hele teksten i dem, øltypene på tvers av kildene, familiene, tilleggene og historikken."),
