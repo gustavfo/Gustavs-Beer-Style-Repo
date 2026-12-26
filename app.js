@@ -1867,7 +1867,7 @@
         h("li", null, "Ølet mitt har OG 1.062, FG 1.012, 42 IBU og 18 EBC. Hvilke typer hos Norbrygg passer det i?"),
         h("li", null, "Hva er endret i Norbryggs typedefinisjoner fra 2024 til 2025?"),
         h("li", null, "Hvilke øltyper beskriver de andre kildene, men ikke Norbrygg?"),
-        h("li", null, "Lag et kort dommerark for BJCP 10A Weissbier.")),
+        h("li", null, "Lag en kort dommerveiledning for BJCP 10A Weissbier.")),
       h("h2", { class: "del" }, "Koble til"),
       h("p", null, "Bruk adressen i et KI-verktøy som kan koble til en ekstern MCP-server over HTTP («Streamable HTTP»). Velg tilkobling uten innlogging. Hvor du legger den inn, varierer; se etter «MCP», «koblinger» eller «connectors» i innstillingene."),
       h("details", { class: "mcp-eksempel" },
