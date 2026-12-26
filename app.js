@@ -20,10 +20,10 @@
   };
   const FIT = { equivalent: "samme", broader: "videre", narrower: "smalere", overlaps: "overlapper" };
   const FIT_TEKST = {
-    equivalent: "beskriver samme øl",
-    broader: "dekker denne ølstilen og mer",
-    narrower: "dekker en del av ølstilen",
-    overlaps: "dekker en del av ølstilen og noe annet",
+    equivalent: "beskriver samme øltype",
+    broader: "dekker denne øltypen og mer",
+    narrower: "dekker en del av øltypen",
+    overlaps: "dekker en del av øltypen og noe annet",
   };
   const GRAD = { strong: "sterk støtte", fair: "god støtte", weak: "svak støtte", check: "bør sjekkes", single: "eneste kilde" };
   const OLSTATUS = { proposed: "foreslått", approved: "godkjent" };
@@ -100,7 +100,7 @@
     return boks;
   }
 
-  // derived: stilens «derived» (farge avledet av fargeord), brukt når kilden ikke har fargetall.
+  // derived: typens «derived» (farge avledet av fargeord), brukt når kilden ikke har fargetall.
   function kortStats(stats, derived) {
     const ut = {};
     const d = derived && derived.color;
@@ -312,9 +312,9 @@
       h("div", { class: "under-tittel" }, `${utgaver.length} utgaver fra ${perKilde.size} kilder, til sammen ${totalt} typeoppføringer.`),
       h("p", { class: "tips" }, "Søk i feltet øverst (trykk / for å gå dit), eller velg en utgave. Søket finner navn, koder, beskrivelser og eksempeløl, og under Filtre kan du for eksempel finne alle typer der 6 % alkohol og 40 IBU er innenfor spennet. I en type viser piltastene ← og → forrige og neste type i utgaven."),
       utgaveInfo.olstiler ? h("div", { class: "kildekort" }, h("div", null,
-        h("h3", null, h("a", { href: "#/fam" }, "Ølstiler på tvers av kildene")),
-        h("div", { class: "meta" }, `${utgaveInfo.olstiler} ølstiler i ${utgaveInfo.familier} familier og opphav`),
-        h("div", { class: "tips", style: "font-size:13px" }, "Samme øl hos ulike kilder, ordnet i familier som bock, IPA og surøl.")),
+        h("h3", null, h("a", { href: "#/fam" }, "Øltyper på tvers av kildene")),
+        h("div", { class: "meta" }, `${utgaveInfo.olstiler} øltyper i ${utgaveInfo.familier} familier og opphav`),
+        h("div", { class: "tips", style: "font-size:13px" }, "Samme øltype hos ulike kilder, ordnet i familier som bock, IPA og surøl.")),
         utgaveInfo.tillegg ? h("div", null,
           h("h3", null, h("a", { href: "#/mod" }, "Tillegg")),
           h("div", { class: "meta" }, `${utgaveInfo.tillegg} tillegg`),
@@ -322,7 +322,7 @@
         utgaveInfo.samlekategorier ? h("div", null,
           h("h3", null, h("a", { href: "#/saml" }, "Samlekategorier")),
           h("div", { class: "meta" }, `${utgaveInfo.samlekategorier} typer`),
-          h("div", { class: "tips", style: "font-size:13px" }, "Kildenes plass for øl som ikke har en egen type, og hvilke familier og ølstiler de samler.")) : null) : null,
+          h("div", { class: "tips", style: "font-size:13px" }, "Kildenes plass for øl som ikke har en egen type, og hvilke familier og øltyper de samler.")) : null) : null,
       h("div", { class: "kildekort" }, kort)));
   }
 
@@ -576,7 +576,7 @@
     return div;
   }
 
-  // ------------------------------------------------------------ ølstiler (beer-styles.json)
+  // ------------------------------------------------------------ øltyper (beer-styles.json)
 
   const olHref = (id) => "#/ol/" + encodeURIComponent(id);
   const famHref = (id) => "#/fam/" + encodeURIComponent(id);
@@ -593,11 +593,11 @@
 
   function fitMerke(fit) {
     if (!fit || fit === "equivalent") return null;
-    return h("span", { class: "merke fit", title: "Kildetypen " + FIT_TEKST[fit] }, FIT[fit] || fit);
+    return h("span", { class: "merke fit", title: "Kildens type " + FIT_TEKST[fit] }, FIT[fit] || fit);
   }
 
   // ------------------------------------------------------------ eksperiment
-  // «Test: Numerisk beskrivelse» på ølstilsidene. Dataene er en frossen kopi i
+  // «Test: Numerisk beskrivelse» på øltypesidene. Dataene er en frossen kopi i
   // Nettsted/eksperiment/ (se README.md der) og finnes bare når bygget fant numerisk.json.
   // Uten dem gir OltyperData.numerisk null, og ingenting vises.
   const NUM_SEKSJON = { aroma: "A", flavor: "S", malt: "M", hops: "H", bitterness: "B", fermentation: "G" };
@@ -684,12 +684,12 @@
   function kildeChip(l, sid) {
     const aar = l.utgave.split("-").pop();
     return h("a", { href: typeHref(l.id), class: "kildechip" + (l.id === sid ? " aktiv" : "") + (l.fit !== "equivalent" ? " ikke-lik" : ""),
-      title: utgaveNavn(l.utgave) + ": " + [l.kode, l.navn].filter(Boolean).join(" ") + "\n" + "Kildetypen " + FIT_TEKST[l.fit] + (l.support && l.support.grade ? " · " + GRAD[l.support.grade] : "") + (l.gjeldende === false ? "\nKilden har fjernet typen etter denne utgaven." : "") },
+      title: utgaveNavn(l.utgave) + ": " + [l.kode, l.navn].filter(Boolean).join(" ") + "\n" + "Kildens type " + FIT_TEKST[l.fit] + (l.support && l.support.grade ? " · " + GRAD[l.support.grade] : "") + (l.gjeldende === false ? "\nKilden har fjernet typen etter denne utgaven." : "") },
       l.kilde + " " + aar, h("small", null, [l.kode, l.navn].filter(Boolean).join(" ")), fitMerke(l.fit));
   }
 
 
-  // Forhold til andre ølstiler (relations i beer-styles.json), gruppert.
+  // Forhold til andre øltyper (relations i beer-styles.json), gruppert.
   function naboLinjer(o, medTyper, sid) {
     const grupper = new Map();
     (o.naboer || []).forEach((n) => { if (!grupper.has(n.forhold)) grupper.set(n.forhold, []); grupper.get(n.forhold).push(n); });
@@ -728,19 +728,19 @@
       return;
     }
     if (d.kind) {
-      boks.append(h("div", { class: "olstil-linje tips" }, "Denne oppføringen er et " + (KIND[d.kind] || d.kind) + " og kobles ikke til ølstiler på tvers av kildene."));
+      boks.append(h("div", { class: "olstil-linje tips" }, "Denne oppføringen er et " + (KIND[d.kind] || d.kind) + " og kobles ikke til øltyper på tvers av kildene."));
       return;
     }
     if (!d.olstiler.length) {
       boks.append(h("div", { class: "olstil-linje tips" },
-        d.nyeste.length ? "Ingen ølstil er koblet til denne typen." : "Typen er fjernet før nyeste utgave, og er ikke koblet til en ølstil ennå."));
+        d.nyeste.length ? "Ingen øltype er koblet til denne typen." : "Typen er fjernet før nyeste utgave, og er ikke koblet til en øltype ennå."));
       return;
     }
     d.olstiler.forEach((o) => {
       const linje = h("div", { class: "olstil-linje" });
       const hode = h("div", { class: "olstil-hode" },
         d.olstiler.length > 1 || o.denne.fit !== "equivalent"
-          ? h("span", { class: "tips" }, "Typen " + FIT_TEKST[o.denne.fit] + ":") : h("span", { class: "tips" }, "Ølstil:"),
+          ? h("span", { class: "tips" }, "Typen " + FIT_TEKST[o.denne.fit] + ":") : h("span", { class: "tips" }, "Øltype:"),
         h("a", { href: olHref(o.id), class: "olstil-navn" }, o.navn),
         o.primaer.length ? h("span", { class: "olstil-fam" }, "(Del av ", ogListe(o.primaer.map((f) => h("a", { href: famHref(f.id) }, f.navn))), ")") : null,
         o.opphav.length ? h("span", { class: "olstil-fam" }, "· ", familieSti(o.opphav)) : null,
@@ -749,7 +749,7 @@
       const andre = o.lenker.filter((l) => l.id !== o.denne.via);
       const chips = h("div", { class: "kildechips" });
       if (andre.length) andre.forEach((l) => chips.append(kildeChip(l, sid)));
-      else chips.append(h("span", { class: "tips" }, "Ingen andre kilder beskriver denne ølstilen."));
+      else chips.append(h("span", { class: "tips" }, "Ingen andre kilder beskriver denne øltypen."));
       linje.append(chips);
       const naboer = naboLinjer(o, true, sid);
       if (naboer.length) linje.append(h("div", { class: "naboer" }, naboer));
@@ -759,12 +759,12 @@
 
   // Hva en samlekategori (catch_all) samler, fra catch-alls.json. Vises bare her, på siden til typen.
   function tegnSamler(boks, d, sid) {
-    // Bygd som ramma for ølstiler: overskrift med familier, brikker for ølstilene, detaljer under en stiplet strek.
+    // Bygd som ramma for øltyper: overskrift med familier, brikker for øltypene, detaljer under en stiplet strek.
     d.samler.forEach((c) => {
       const linje = h("div", { class: "olstil-linje samler" });
       linje.append(h("div", { class: "olstil-hode" },
         h("span", { class: "tips" }, "Samlekategori:"),
-        h("span", { class: "olstil-navn" }, c.apen ? "Åpen samlekategori" : "Samler øl fra flere ølstiler"),
+        h("span", { class: "olstil-navn" }, c.apen ? "Åpen samlekategori" : "Samler øl fra flere øltyper"),
         c.familier.length ? h("span", { class: "olstil-fam" }, c.familier.map((k, i) => [i ? h("span", { class: "skille" }, "·") : null, familieSti(k)])) : null));
       if (c.apen) linje.append(h("div", { class: "tips", style: "font-size:13px;margin-top:2px" }, "Tar øl som ikke passer i noen annen type i kilden."));
       if (c.olstiler.length) {
@@ -826,7 +826,7 @@
     const meg = fd.olstiler.find((x) => x.id === bid) || {};
     const olInfo = (id) => fd.olstiler.find((x) => x.id === id) || {};
 
-    // Felles skala for alkohol: kildetypene her og ølstilene i forholdene
+    // Felles skala for alkohol: kildenes typer her og øltypene i forholdene
     const rekkeIder = (o.styrkerekke || []).map((x) => x.id);
     const naboIder = (o.naboer || []).map((n) => n.id);
     const verdier = [];
@@ -879,7 +879,7 @@
             fitMerke(l.fit),
             l.gjeldende === false ? h("span", { class: "tips", style: "font-size:12px" }, " til " + l.utgave.split("-").pop()) : null,
             l.fit !== "equivalent" || l.note || (l.stated || []).length
-              ? h("div", { class: "tips ol-merknad" }, [l.fit !== "equivalent" ? "Kildetypen " + FIT_TEKST[l.fit] + "." : null, l.note,
+              ? h("div", { class: "tips ol-merknad" }, [l.fit !== "equivalent" ? "Kildens type " + FIT_TEKST[l.fit] + "." : null, l.note,
                 ...(l.stated || []).map((st) => "«" + st.quote + "»")].filter(Boolean).join(" "))
               : null),
           abvCelle(t.abv, t.abv && t.abv[2]),
@@ -889,7 +889,7 @@
       });
     });
     if (meg.abv || meg.ebc) {
-      kropp.append(h("tr", { class: "ol-typisk" }, h("td", { class: "ol-kilde" }), h("td", null, "Typisk", h("div", { class: "tips ol-merknad" }, "Median av typene som beskriver akkurat denne ølstilen")),
+      kropp.append(h("tr", { class: "ol-typisk" }, h("td", { class: "ol-kilde" }), h("td", null, "Typisk", h("div", { class: "tips ol-merknad" }, "Median av typene som beskriver akkurat denne øltypen")),
         abvCelle(meg.abv), h("td"), fargeCelle(meg.ebc)));
     }
     const kildetabell = h("div", { class: "tabellramme" }, h("table", { class: "famkart oltabell" },
@@ -899,11 +899,11 @@
       kropp));
 
     const deler = [h("h2", { class: "del", style: "margin-top:4px" }, "Hos kildene"), kildetabell];
-    // Samlekategorier: kildetyper som samler flere øl og nevner denne ølstilen ved navn
+    // Samlekategorier: kildenes typer som samler flere øl og nevner denne øltypen ved navn
     const saml = (o.samlere || []).slice().sort((x, y) => kilder.indexOf(x.kilde) - kilder.indexOf(y.kilde));
     if (saml.length) {
       deler.push(h("h2", { class: "del" }, "Inngår i samlekategorier"),
-        h("p", { class: "tips", style: "font-size:13px;margin:-4px 0 8px" }, "Kildetyper som samler flere øl uten egen type, og som nevner denne ølstilen."),
+        h("p", { class: "tips", style: "font-size:13px;margin:-4px 0 8px" }, "Kildenes typer som samler flere øl uten egen type, og som nevner denne øltypen."),
         h("div", { class: "tabellramme" }, h("table", { class: "famkart oltabell" },
           h("thead", null, h("tr", null, h("th", { class: "ol-kilde" }, "Kilde"), h("th", { class: "ol-type" }, "Samlekategori"),
             h("th", { class: "fk-abv" }, "Alkohol ", h("span", { class: "fk-skala" }, skalaMin + "–" + skalaMax + " %")),
@@ -917,14 +917,14 @@
                 h("a", { href: typeHref(c.id), class: "ol-typenavn" }, c.kode || samlerKode(c) ? h("span", { class: "kode" }, c.kode || samlerKode(c)) : null, c.navn),
                 h("span", { class: "merke kind-catch_all", style: "margin-left:6px" }, "samletype"),
                 c.gjeldende === false ? h("span", { class: "tips", style: "font-size:12px" }, " til " + c.utgave.split("-").pop()) : null,
-                egen ? h("div", { class: "tips ol-merknad" }, c.kilde + " har også en egen type for ølstilen.") : null),
+                egen ? h("div", { class: "tips ol-merknad" }, c.kilde + " har også en egen type for øltypen.") : null),
               abvCelle(t.abv, t.abv && t.abv[2]),
               h("td", { class: "ol-ibu fk-tall" }, t.ibu ? spenn(t.ibu[0], t.ibu[1], t.ibu[2], [0, 0]) : ""),
               fargeCelle(t.ebc, t.ebc && t.ebc[3]));
           })))));
     }
 
-    // Forhold til andre ølstiler: styrkerekka først, så de andre forholdene
+    // Forhold til andre øltyper: styrkerekka først, så de andre forholdene
     const forholdRader = [];
     const leggTil = (etikett, id, navn, ekstra, denne) => {
       const x = olInfo(id);
@@ -950,9 +950,9 @@
         n.status === "proposed" ? h("span", { class: "merke status-proposed", style: "margin-left:6px" }, "foreslått") : null]));
     });
     if (forholdRader.length) {
-      deler.push(h("h2", { class: "del" }, "Forhold til andre ølstiler"),
+      deler.push(h("h2", { class: "del" }, "Forhold til andre øltyper"),
         h("div", { class: "tabellramme" }, h("table", { class: "famkart oltabell" },
-          h("thead", null, h("tr", null, h("th", { class: "ol-kilde" }, "Forhold"), h("th", { class: "ol-type" }, "Ølstil"),
+          h("thead", null, h("tr", null, h("th", { class: "ol-kilde" }, "Forhold"), h("th", { class: "ol-type" }, "Øltype"),
             h("th", { class: "fk-abv" }, "Alkohol ", h("span", { class: "fk-skala" }, skalaMin + "–" + skalaMax + " %")), h("th", { class: "ol-farge" }, "Farge (EBC)"))),
           h("tbody", null, forholdRader))));
       const sitater = (o.naboer || []).flatMap((n) => (n.evidence || []).filter((e) => e.quote).map((e) => ({ n, e })));
@@ -964,14 +964,14 @@
     }
     // Detaljert informasjon: navn på ulike språk, status, hvor godt kildene støtter koblingene, og avgjørelsene
     const detaljer = [];
-    detaljer.push(...navneDel(o.navn_sprak, "Ølstilen", o.navn_grunnlag));
+    detaljer.push(...navneDel(o.navn_sprak, "Øltypen", o.navn_grunnlag));
     {
       const godkjent = o.status === "approved";
       const statusDel = [h("h3", null, "Status"),
         h("p", { style: "margin:0 0 6px;font-size:14px" }, statusMerke(o.status || "proposed"), " ",
           godkjent
-            ? "Ølstilen og koblingene er gjennomgått og godkjent" + (o.approved && o.approved.date ? " " + datoTekst(o.approved.date) : "") + "."
-            : "Ølstilen er foreslått og ikke gjennomgått ennå.")];
+            ? "Øltypen og koblingene er gjennomgått og godkjent" + (o.approved && o.approved.date ? " " + datoTekst(o.approved.date) : "") + "."
+            : "Øltypen er foreslått og ikke gjennomgått ennå.")];
       const godkjente = (o.approved && o.approved.links) || [];
       if (godkjent && godkjente.length) {
         const nye = o.lenker.filter((l) => !godkjente.includes(l.id));
@@ -985,9 +985,9 @@
     const medStotte = o.lenker.filter((l) => l.support);
     if (medStotte.length) {
       detaljer.push(h("h3", null, "Sammenhenger"),
-        h("p", { class: "tips", style: "font-size:13px;margin:0 0 8px" }, "Hvor godt hver kildetype passer med de andre kildenes typer for samme ølstil: samlet grad, overlapp i tall, likhet i navn og eksempeløl som står hos flere kilder."),
+        h("p", { class: "tips", style: "font-size:13px;margin:0 0 8px" }, "Hvor godt hver kildes type passer med de andre kildenes typer for samme øltype: samlet grad, overlapp i tall, likhet i navn og eksempeløl som står hos flere kilder."),
         h("table", { class: "sammenhenger" },
-          h("thead", null, h("tr", null, h("th", null, "Kildetype"), h("th", null, "Grad"), h("th", null, "Tall"), h("th", null, "Navn"), h("th", null, "Felles eksempeløl"))),
+          h("thead", null, h("tr", null, h("th", null, "Kildens type"), h("th", null, "Grad"), h("th", null, "Tall"), h("th", null, "Navn"), h("th", null, "Felles eksempeløl"))),
           h("tbody", null, medStotte.map((l) => {
             const st = l.support;
             return h("tr", null,
@@ -1054,7 +1054,7 @@
 
   const erOpphav = (f) => f.defined_by === "origin";
 
-  // Ølstilene i familien (med underfamilier): primær (eller opphav) og «også» (sekundær).
+  // Øltypene i familien (med underfamilier): primær (eller opphav) og «også» (sekundær).
   function medlemmer(d, fid) {
     const alle = underfamilier(d.familier, fid);
     const f = d.familier.find((x) => x.id === fid);
@@ -1064,7 +1064,7 @@
     return { primaer, ogsaa };
   }
 
-  // Familieoversikten: én rad per familie med antall ølstiler, styrke, farger og hvor mye hver kilde dekker.
+  // Familieoversikten: én rad per familie med antall øltyper, styrke, farger og hvor mye hver kilde dekker.
   // Underfamiliene ligger under en pil og foldes ut ved klikk.
   async function visFamilier() {
     settAktiv(null, null, "");
@@ -1086,15 +1086,15 @@
         .flatMap((f) => {
           const m = medlemmer(d, f.id);
           const barn = d.familier.filter((y) => (y.part_of || []).includes(f.id));
-          // Styrke: hver ølstils spenn som en svak strek oppå hverandre
+          // Styrke: hver øltypes spenn som en svak strek oppå hverandre
           const strek = h("div", { class: "fk-strek fo-strek" });
           const spenn = m.primaer.filter((x) => x.abv && x.abv[0] != null && x.abv[1] != null);
           spenn.forEach((x) => strek.append(h("i", { style: `left:${pst(x.abv[0])}%;width:${Math.max(1.5, pst(x.abv[1]) - pst(x.abv[0]))}%` })));
           const abvTekst = spenn.length ? tallTekst(Math.min(...spenn.map((x) => x.abv[0]))) + "–" + tallTekst(Math.max(...spenn.map((x) => x.abv[1]))) + " %" : "";
-          // Farge: én bit per ølstil, fra lysest til mørkest
+          // Farge: én bit per øltype, fra lysest til mørkest
           const farger = m.primaer.filter((x) => x.ebc && x.ebc[0] != null && x.ebc[1] != null)
             .map((x) => (x.ebc[0] + x.ebc[1]) / 2).sort((x, y) => x - y);
-          const vifte = h("span", { class: "fo-farger", title: farger.length ? "Typisk farge for hver ølstil, lysest til mørkest" : null });
+          const vifte = h("span", { class: "fo-farger", title: farger.length ? "Typisk farge for hver øltype, lysest til mørkest" : null });
           farger.forEach((e) => { const sp = h("span"); sp.style.background = OltypeKort.srmFarge(e); vifte.append(sp); });
           const rad = h("tr", { class: "fo-rad" + (dybde ? " fo-under" : ""), "data-dybde": dybde },
             h("td", { class: "fk-navn", style: `padding-left:${10 + dybde * 20}px` },
@@ -1103,14 +1103,14 @@
                 : h("span", { class: "fo-pil-tom" }),
               h("a", { href: famHref(f.id) }, f.name),
               barn.length ? h("span", { class: "fo-barn" }, barn.length) : null),
-            h("td", { class: "fo-antall" }, String(m.primaer.length), m.ogsaa.length ? h("small", { title: m.ogsaa.length + " ølstiler hører også til familien" }, " +" + m.ogsaa.length) : null),
+            h("td", { class: "fo-antall" }, String(m.primaer.length), m.ogsaa.length ? h("small", { title: m.ogsaa.length + " øltyper hører også til familien" }, " +" + m.ogsaa.length) : null),
             h("td", { class: "fk-abv" }, h("div", { class: "fk-tall" }, abvTekst), strek),
             h("td", { class: "fo-fargecelle" }, vifte),
             kilder.map((k) => {
               const n = m.primaer.filter((x) => prikkFor(x.typer[k] || []) === "lik").length;
               const delvis = m.primaer.filter((x) => prikkFor(x.typer[k] || []) === "vid" || prikkFor(x.typer[k] || []) === "over").length;
               const andel = m.primaer.length ? n / m.primaer.length : 0;
-              return h("td", { class: "fo-dekning", title: `${k}: egen type for ${n} av ${m.primaer.length} ølstiler` + (delvis ? `, og en videre, smalere eller overlappende type for ${delvis}` : "") },
+              return h("td", { class: "fo-dekning", title: `${k}: egen type for ${n} av ${m.primaer.length} øltyper` + (delvis ? `, og en videre, smalere eller overlappende type for ${delvis}` : "") },
                 n || delvis ? h("span", { class: "fo-celle" + (andel >= 0.55 ? " mork" : ""), style: `--andel:${Math.round(andel * 100)}%` }, n ? String(n) : h("span", { class: "fk-prikk fk-vid" })) : null);
             }));
           const under = barn.length ? rader(opphav, f.id, dybde + 1, rad) : [];
@@ -1139,7 +1139,7 @@
       const t = h("table", { class: "famkart fo-tabell" },
         h("thead", null, h("tr", null,
           h("th", { class: "fk-navn" }, forste),
-          h("th", { class: "fo-antall", title: "Ølstiler i familien (+ som også hører hit)" }, "Ølstiler"),
+          h("th", { class: "fo-antall", title: "Øltyper i familien (+ som også hører hit)" }, "Øltyper"),
           h("th", { class: "fk-abv" }, "Alkohol ", h("span", { class: "fk-skala" }, skalaMin + "–" + skalaMax + " %")),
           h("th", { class: "fo-fargecelle" }, "Farger"),
           kilder.map((k) => h("th", { class: "fk-kilde", title: utgaveNavn(d.utgaver[k]) }, k)))),
@@ -1153,20 +1153,20 @@
     vis(h("div", { class: "innhold bred" },
       h("div", { class: "sti" }, h("a", { href: "#/" }, "Øltyper"), h("span", { class: "skille" }, "›"), h("span", null, "Familier")),
       h("h1", null, "Familier"),
-      h("div", { class: "under-tittel" }, `${d.olstiler.length} ølstiler i ${d.familier.length - antOpphav} familier og ${antOpphav} opphav. En ølstil er én øl, uansett hvor mange kilder som beskriver den.`),
+      h("div", { class: "under-tittel" }, `${d.olstiler.length} øltyper i ${d.familier.length - antOpphav} familier og ${antOpphav} opphav. En øltype er ett slag øl, uansett hvor mange kilder som beskriver den.`),
       h("h2", { class: "del" }, "Etter karakter, ingrediens og framstilling"),
       tabell(false, "Familie"),
       h("h2", { class: "del" }, "Opphav"),
       tabell(true, "Opphav"),
       h("div", { class: "fk-forklaring" },
-        h("span", null, "Tallet under hver kilde er hvor mange av familiens ølstiler kilden har en egen type for; jo mørkere, jo større andel."),
+        h("span", null, "Tallet under hver kilde er hvor mange av familiens øltyper kilden har en egen type for; jo mørkere, jo større andel."),
         h("span", null, h("span", { class: "fk-prikk fk-vid" }), " bare videre, smalere eller overlappende typer."),
-        h("span", null, "Alkoholstrekene viser hver ølstils typiske spenn oppå hverandre."))));
+        h("span", null, "Alkoholstrekene viser hver øltypes typiske spenn oppå hverandre."))));
     window.scrollTo(0, 0);
   }
 
-  // Tabell: én rad per ølstil, én kolonne per kilde.
-  function famTabell(d, grupper, href = olHref, forste = "Ølstil") {
+  // Tabell: én rad per øltype, én kolonne per kilde.
+  function famTabell(d, grupper, href = olHref, forste = "Øltype") {
     const kilder = d.kilder;
     const tabell = h("table", { class: "famtabell" },
       h("thead", null, h("tr", null, h("th", null, forste), kilder.map((k) => h("th", { title: utgaveNavn(d.utgaver[k]) }, k + " " + d.utgaver[k].split("-").pop())))));
@@ -1180,7 +1180,7 @@
             m.variant || (merknad && merknad(m)) ? h("div", { class: "tips" }, [m.variant, merknad && merknad(m)].filter(Boolean).join(" · ")) : null),
           kilder.map((k) => h("td", null, (m.typer[k] || []).map((t) =>
             h("a", { href: typeHref(t.id), class: "famtype" + (t.fit !== "equivalent" ? " ikke-lik" : ""),
-              title: [t.kode, t.navn].filter(Boolean).join(" ") + (t.fit !== "equivalent" ? " – kildetypen " + FIT_TEKST[t.fit] : "") },
+              title: [t.kode, t.navn].filter(Boolean).join(" ") + (t.fit !== "equivalent" ? " – kildens type " + FIT_TEKST[t.fit] : "") },
               t.kode ? h("span", { class: "kode" }, t.kode) : null, t.navn, fitMerke(t.fit),
               t.gjeldende === false ? h("small", { title: "Kilden har fjernet typen. Den ble sist beskrevet i " + utgaveNavn(t.utgave) + "." }, " (til " + t.utgave.split("-").pop() + ")") : null))))));
       });
@@ -1189,13 +1189,13 @@
     return h("div", { class: "tabellramme" }, tabell);
   }
 
-  // Dekningskart: én rad per ølstil med typisk styrke og farge, og en prikk per kilde.
+  // Dekningskart: én rad per øltype med typisk styrke og farge, og en prikk per kilde.
   // Klikk på raden viser kildenes typer under den.
   const KART_PRIKK = {
-    lik: "Kilden har en egen type for ølstilen",
-    vid: "Kildens type er videre eller smalere enn ølstilen",
-    over: "Kildens type overlapper ølstilen",
-    borte: "Kilden hadde en type for ølstilen i en eldre utgave",
+    lik: "Kilden har en egen type for øltypen",
+    vid: "Kildens type er videre eller smalere enn øltypen",
+    over: "Kildens type overlapper øltypen",
+    borte: "Kilden hadde en type for øltypen i en eldre utgave",
   };
   function prikkFor(typer) {
     const naa = typer.filter((t) => t.gjeldende !== false);
@@ -1214,7 +1214,7 @@
     const skalaMax = hi.length ? Math.ceil(Math.max(...hi)) : 10;
     const pst = (v) => ((v - skalaMin) / Math.max(1, skalaMax - skalaMin)) * 100;
     const tabell = h("table", { class: "famkart" },
-      h("thead", null, h("tr", null, h("th", { class: "fk-navn" }, "Ølstil"),
+      h("thead", null, h("tr", null, h("th", { class: "fk-navn" }, "Øltype"),
         h("th", { class: "fk-abv" }, "Alkohol ", h("span", { class: "fk-skala" }, skalaMin + "–" + skalaMax + " %")),
         h("th", { class: "fk-farge" }, "Farge"),
         kilder.map((k) => h("th", { class: "fk-kilde", title: utgaveNavn(d.utgaver[k]) }, k)))));
@@ -1247,10 +1247,10 @@
           h("div", { class: "fk-typer" }, kilder.filter((k) => (m.typer[k] || []).length).map((k) => h("div", { class: "fk-kildetyper" },
             h("span", { class: "sk-kilde" }, k),
             (m.typer[k] || []).map((t) => h("a", { href: typeHref(t.id), class: "famtype" + (t.fit !== "equivalent" ? " ikke-lik" : ""),
-              title: [t.kode, t.navn].filter(Boolean).join(" ") + (t.fit !== "equivalent" ? " – kildetypen " + FIT_TEKST[t.fit] : "") },
+              title: [t.kode, t.navn].filter(Boolean).join(" ") + (t.fit !== "equivalent" ? " – kildens type " + FIT_TEKST[t.fit] : "") },
               t.kode ? h("span", { class: "kode" }, t.kode) : null, t.navn, fitMerke(t.fit),
               t.gjeldende === false ? h("small", null, " (til " + t.utgave.split("-").pop() + ")") : null)))),
-            kilder.every((k) => !(m.typer[k] || []).length) ? h("span", { class: "tips" }, "Ingen kilde beskriver ølstilen ennå.") : null)));
+            kilder.every((k) => !(m.typer[k] || []).length) ? h("span", { class: "tips" }, "Ingen kilde beskriver øltypen ennå.") : null)));
         const veksle = () => {
           detalj.hidden = !detalj.hidden;
           rad.classList.toggle("apen", !detalj.hidden);
@@ -1306,7 +1306,7 @@
       try {
         const sd = await hentSamlere();
         const naer = new Set([...familieKjedeIder(d.familier, fid), ...underfamilier(d.familier, fid)]);
-        // En samlekategori fra en familie lenger opp tas bare med hvis den ikke nevner ølstiler, eller nevner en herfra.
+        // En samlekategori fra en familie lenger opp tas bare med hvis den ikke nevner øltyper, eller nevner en herfra.
         const under = underfamilier(d.familier, fid);
         const egne = new Set(d.olstiler.filter((x) => under.has(x.primaer) || x.sekundaer.some((y) => under.has(y))).map((x) => x.id));
         const treff = sd.samlere.filter((c) => {
@@ -1337,7 +1337,7 @@
         knapp.textContent = navnevisning ? "Vis som oversikt" : "Vis navn for alle";
         knapp.title = navnevisning ? "Prikker for hver kilde, med styrke og farge" : "Hele tabellen med kildenes koder og navn";
         flate.replaceChildren(...(navnevisning
-          ? [famTabell(d, grupper.map((g) => g.slice(0, 3))), h("p", { class: "tips", style: "font-size:12.5px" }, "Stiplet ramme: kildetypen beskriver ikke akkurat denne ølstilen (videre, smalere eller overlapper).")]
+          ? [famTabell(d, grupper.map((g) => g.slice(0, 3))), h("p", { class: "tips", style: "font-size:12.5px" }, "Stiplet ramme: kildens type beskriver ikke akkurat denne øltypen (videre, smalere eller overlapper).")]
           : [famKart(d, grupper), kartForklaring()]));
       };
       knapp.addEventListener("click", () => {
@@ -1350,7 +1350,7 @@
       if (forste) forste.append(h("span", { class: "hoppknapp" }, knapp));
       else deler.push(h("div", { class: "hopprad" }, h("span", { class: "hoppknapp" }, knapp)));
       deler.push(flate);
-    } else deler.push(h("p", { class: "tips" }, "Ingen ølstiler ennå."));
+    } else deler.push(h("p", { class: "tips" }, "Ingen øltyper ennå."));
     if ((f.source_groups || []).length) {
       etter.push(h("div", { class: "infoboks" }, h("div", { class: "infotittel" }, "Samme gruppe hos kildene"),
         h("ul", { class: "enkel" }, f.source_groups.map((g) => h("li", null, utgaveNavn(g.edition) + " «" + g.name + "»",
@@ -1370,7 +1370,7 @@
             : (erOpphav(f) ? "Opphavet" : "Familien") + " er foreslått og ikke gjennomgått ennå."));
       const godkjente = (f.approved && f.approved.members) || [];
       if (godkjent && godkjente.length) {
-        detaljer.push(h("p", { class: "tips", style: "font-size:13px;margin:0 0 4px" }, "Godkjente ølstiler: ", ogListe(godkjente.map(lenke))));
+        detaljer.push(h("p", { class: "tips", style: "font-size:13px;margin:0 0 4px" }, "Godkjente øltyper: ", ogListe(godkjente.map(lenke))));
         const naa = (erOpphav(f) ? d.olstiler.filter((x) => x.opphav === fid) : d.olstiler.filter((x) => x.primaer === fid || x.sekundaer.includes(fid))).map((x) => x.id);
         const nye = naa.filter((id) => !godkjente.includes(id));
         const borte = godkjente.filter((id) => !naa.includes(id));
@@ -1388,7 +1388,7 @@
         kjede.map((k) => [h("span", { class: "skille" }, "›"), h("a", { href: famHref(k) }, navn(k))])),
       h("h1", null, f.name, (f.navn_sprak || {}).en && f.navn_sprak.en !== f.name ? h("span", { class: "ol-engelsk", title: "Engelsk navn" }, f.navn_sprak.en) : null),
       f.description ? h("p", { class: "fam-beskrivelse" }, f.description) : null,
-      h("div", { class: "under-tittel" }, `${m.primaer.length} ølstiler` + (m.ogsaa.length ? `, og ${m.ogsaa.length} som også hører hit` : "") +
+      h("div", { class: "under-tittel" }, `${m.primaer.length} øltyper` + (m.ogsaa.length ? `, og ${m.ogsaa.length} som også hører hit` : "") +
         ` · beskrevet av ${d.kilder.filter((k) => [...m.primaer, ...m.ogsaa].some((x) => (x.typer[k] || []).length)).length} av ${d.kilder.length} kilder` +
         (erOpphav(f) ? " · ordnet etter opphav" : "")),
       deler));
@@ -1400,7 +1400,7 @@
   const ENDRER = { ingredient: "ingrediens", fermentation: "gjæring", process: "framstilling", strength: "styrke" };
   const ENDRER_TITTEL = { ingredient: "Ingredienser", fermentation: "Gjæring", process: "Framstilling", strength: "Styrke" };
   const modHref = (id) => "#/mod/" + encodeURIComponent(id);
-  const fitTillegg = (fit) => (FIT_TEKST[fit] || fit).replace("denne ølstilen", "dette tillegget").replace("ølstilen", "tillegget");
+  const fitTillegg = (fit) => (FIT_TEKST[fit] || fit).replace("samme øltype", "samme tillegg").replace("denne øltypen", "dette tillegget").replace("øltypen", "tillegget");
   let tilleggData = null;
   async function hentTillegg() {
     if (!tilleggData) tilleggData = await OltyperData.tilleggoversikt();
@@ -1436,7 +1436,7 @@
       h("h1", null, "Tillegg"),
       h("div", { class: "under-tittel" }, `${d.tillegg.length} tillegg. Et tillegg er noe en kilde legger til eller gjør med en grunnøl, og typen følger ellers grunnølen. Tabellen viser kildenes typer for hvert tillegg.`),
       famTabell(d, grupper, modHref, "Tillegg"),
-      h("p", { class: "tips", style: "font-size:12.5px" }, "Stiplet ramme: kildetypen dekker ikke akkurat dette tillegget (videre, smalere eller overlapper).")));
+      h("p", { class: "tips", style: "font-size:12.5px" }, "Stiplet ramme: kildens type dekker ikke akkurat dette tillegget (videre, smalere eller overlapper).")));
     window.scrollTo(0, 0);
   }
 
@@ -1451,7 +1451,7 @@
         h("span", { class: "kode" }, l.kode || ""),
         h("span", { class: "navn" }, l.navn, fitMerke(l.fit)),
         h("span", { class: "utgavemerke" }, utgaveNavn(l.utgave)));
-      if (l.fit !== "equivalent") rad.append(h("span", { class: "utdrag" }, "Kildetypen " + fitTillegg(l.fit) + "."));
+      if (l.fit !== "equivalent") rad.append(h("span", { class: "utdrag" }, "Kildens type " + fitTillegg(l.fit) + "."));
       if (l.note) rad.append(h("span", { class: "utdrag" }, l.note));
       tabell.append(rad);
     });
@@ -1542,12 +1542,12 @@
     vis(h("div", { class: "innhold bred" },
       h("div", { class: "sti" }, h("a", { href: "#/" }, "Øltyper"), h("span", { class: "skille" }, "›"), h("span", null, "Samlekategorier")),
       h("h1", null, "Samlekategorier"),
-      h("div", { class: "under-tittel" }, `${d.samlere.length} typer som samler øl fra flere ølstiler, eller tar øl som ikke passer noe annet sted («åpen»).`),
+      h("div", { class: "under-tittel" }, `${d.samlere.length} typer som samler øl fra flere øltyper, eller tar øl som ikke passer noe annet sted («åpen»).`),
       h("h2", { class: "del" }, "Hvor hører en øl uten egen type hjemme?"),
       h("p", { class: "tips", style: "font-size:13px;margin:-4px 0 10px" }, "Familiene i radene, nyeste utgave av hver kilde i kolonnene. I rutene står samlekategorien som fanger opp familien hos kilden. Hold musa over for fullt navn, og klikk for å åpne typen."),
       samlerRutenett(d),
       h("h2", { class: "del" }, "Alle samlekategorier"),
-      h("p", { class: "tips", style: "font-size:13px;margin:-4px 0 10px" }, "Under hver står familiene den henter fra og ølstilene kilden nevner. Samlekategorier fra eldre utgaver er merket «eldre»."),
+      h("p", { class: "tips", style: "font-size:13px;margin:-4px 0 10px" }, "Under hver står familiene den henter fra og øltypene kilden nevner. Samlekategorier fra eldre utgaver er merket «eldre»."),
       lister));
     window.scrollTo(0, 0);
   }
@@ -1804,7 +1804,7 @@
       }
       liste.append(rad);
     });
-    // Ølstilene øverst, i samme radformat som kildetypene
+    // Øltypene øverst, i samme radformat som kildenes typer
     let ol = null;
     if ((d.olstiler || []).length) {
       const fd = await hentFamilier();
@@ -1820,11 +1820,11 @@
         if (m.ebc) stats.color = [m.ebc[0], m.ebc[1], false, false];
         olListe.append(h("a", { class: "rad", href: olHref(o.id) },
           h("span", { class: "kode" }, ""),
-          h("span", { class: "navn" }, markert(o.navn, d.termer), h("span", { class: "merke kind-olstil" }, "ølstil")),
+          h("span", { class: "navn" }, markert(o.navn, d.termer), h("span", { class: "merke kind-olstil" }, "øltype")),
           h("span", { class: "utgavemerke" }, ant ? `${ant} av ${fd.kilder.length} kilder` : "Alle kilder"),
           h("span", { class: "ekstra" }, fam, " ", miniTall(stats))));
       });
-      ol = [h("div", { class: "sokeinfo" }, `${d.olstiler.length} ${d.olstiler.length === 1 ? "ølstil" : "ølstiler"} på tvers av kildene.`), olListe];
+      ol = [h("div", { class: "sokeinfo" }, `${d.olstiler.length} ${d.olstiler.length === 1 ? "øltype" : "øltyper"} på tvers av kildene.`), olListe];
     }
     vis(h("div", { class: "innhold" }, ol, info, d.treff.length ? liste : null));
   }
@@ -1834,7 +1834,7 @@
   // Sidevisninger til Google Tag Manager. Siden bytter innhold med adressen etter «#», og det
   // regner ikke Google Analytics som en ny side. Hver visning sendes derfor som hendelsen
   // «sidebytte», med en adresse der «#/» er tatt bort (…/t/NB-2025:12A), så rapportene får
-  // én side per type, ølstil og søk. Venter litt, så et søk som skrives inn, blir én visning.
+  // én side per type, øltype og søk. Venter litt, så et søk som skrives inn, blir én visning.
   // dataLayer finnes bare når Tag Manager er lastet (på nett, ikke fra disken).
   let sidebytteTimer = null;
   function meldSidebytte() {

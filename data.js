@@ -1,10 +1,10 @@
-/* Øltyper – dataene til siden, og alt som regnes ut av dem: søk, historikk og ølstiler på tvers
+/* Øltyper – dataene til siden, og alt som regnes ut av dem: søk, historikk og øltyper på tvers
    av kildene. Dataene er skriptfiler i data/, skrevet av bygg.py, og hentes når de trengs:
 
      data/grunnlag.js            utgavene og en katalog over alle typene (ID, kode, navn, kind, tall)
      data/utgave/<utgave>.js     en hel utgave (formatet i Documentation/editions.md)
      data/overganger/<kilde>.js  overgangene mellom utgavene til en kilde (Documentation/transitions.md)
-     data/olstiler.js            ølstiler, familier, samlekategorier og tillegg (Documentation/beer-styles.md m.fl.)
+     data/olstiler.js            øltyper, familier, samlekategorier og tillegg (Documentation/beer-styles.md m.fl.)
      data/eksperiment.js         bare når Nettsted/eksperiment/numerisk.json finnes: «Test: Numerisk beskrivelse»
 
    Hver fil kaller oltyperData(navn, innhold). Det virker også når siden åpnes rett fra disken. */
@@ -59,16 +59,16 @@ const OltyperData = (function () {
   const siste = {};              // kilde -> nyeste utgave-ID
 
   let B = null;                  // olstiler.js
-  const olstiler = new Map();    // ølstil-ID -> ølstil
-  const lenker = new Map();      // kildetype-ID -> [[ølstil-ID, lenke]]
+  const olstiler = new Map();    // øltype-ID -> øltype
+  const lenker = new Map();      // ID for kildens type -> [[øltype-ID, lenke]]
   let relasjoner = [];
   const familier = new Map();    // familie-ID -> familie
   let familierekke = [];
-  const medlemskap = new Map();  // ølstil-ID -> medlemskap
-  const samlere = new Map();     // kildetype-ID -> oppføring i catch-alls.json
+  const medlemskap = new Map();  // øltype-ID -> medlemskap
+  const samlere = new Map();     // ID for kildens type -> oppføring i catch-alls.json
   const tillegg = new Map();     // tillegg-ID -> oppføring i modifiers.json
   let tilleggrekke = [];
-  const tilleggLenker = new Map(); // kildetype-ID -> [[tillegg-ID, lenke]]
+  const tilleggLenker = new Map(); // ID for kildens type -> [[tillegg-ID, lenke]]
 
   const overganger = {};         // kilde -> innholdet i overgangsfila
   const kanter = new Map();      // type-ID -> [overgang]
@@ -153,7 +153,7 @@ const OltyperData = (function () {
 
   const ordI = (q) => norm(q).split(/[\s,]+/).filter(Boolean);
 
-  // Ølstilens norske navn når datamodellen har det, ellers det engelske.
+  // Øltypens norske navn når datamodellen har det, ellers det engelske.
   function olnavn(b, standard) {
     if (!b) return standard;
     return (b.names || {})[SPRAK] || b.name || standard;
@@ -177,7 +177,7 @@ const OltyperData = (function () {
     return 0;
   }
 
-  // ------------------------------------------------------------ typer og ølstiler
+  // ------------------------------------------------------------ typer og øltyper
 
   function kortType(i) {
     const s = stiler.get(i);
@@ -185,7 +185,7 @@ const OltyperData = (function () {
     return { id: i, utgave: s.utgave, kilde: s.kilde, kode: s.kode, navn: s.navn, kind: s.kind, gjeldende: siste[s.kilde] === s.utgave };
   }
 
-  // Kildetypens spenn for alkohol, IBU og farge (EBC), med åpen øvre grense og om fargen er avledet.
+  // Spennet til kildens type for alkohol, IBU og farge (EBC), med åpen øvre grense og om fargen er avledet.
   function tall(sid) {
     const s = stiler.get(sid), ut = {};
     if (!s) return ut;
@@ -252,7 +252,7 @@ const OltyperData = (function () {
     return [funnet, omvei];
   }
 
-  // Typene i nyeste utgave av kilden som beskriver ølstilen bid.
+  // Typene i nyeste utgave av kilden som beskriver øltypen bid.
   function typerIKilde(bid, kilde) {
     if (!kilde) return [];
     const ut = [];
@@ -263,7 +263,7 @@ const OltyperData = (function () {
     return ut;
   }
 
-  // Forholdene til andre ølstiler (relations), sett fra bid.
+  // Forholdene til andre øltyper (relations), sett fra bid.
   // forhold: sterkere, svakere, ligner, krysning_av, inngar_i, felles_trekk.
   const FRA = { stronger_version_of: "svakere", similar_to: "ligner", cross_of: "krysning_av", shares_trait: "felles_trekk" };
   const TIL = { stronger_version_of: "sterkere", similar_to: "ligner", cross_of: "inngar_i", shares_trait: "felles_trekk" };
@@ -287,7 +287,7 @@ const OltyperData = (function () {
     return ut.sort((a, b) => sammenlign(rang(a), rang(b)));
   }
 
-  // Ølstilene som henger sammen med bid gjennom «sterkere utgave av», svakest først.
+  // Øltypene som henger sammen med bid gjennom «sterkere utgave av», svakest først.
   // Tom når det bare er bid og én annen (det står da i naboer).
   function styrkerekke(bid) {
     const par = [];   // [svakere, sterkere]
@@ -358,7 +358,7 @@ const OltyperData = (function () {
     return ut;
   }
 
-  // Ett tilleggsbegrep med kildetypene som beskriver det.
+  // Ett tilleggsbegrep med kildenes typer som beskriver det.
   function tilleggInfo(mid) {
     const m = tillegg.get(mid);
     if (!m) return null;
@@ -371,7 +371,7 @@ const OltyperData = (function () {
     };
   }
 
-  // Ølstilene en kildetype hører til, også for eldre utgaver (gjennom overgangene).
+  // Øltypene en kildes type hører til, også for eldre utgaver (gjennom overgangene).
   function olstilFor(sid) {
     const s = stiler.get(sid);
     if (!s) return null;
@@ -443,7 +443,7 @@ const OltyperData = (function () {
   const kilderMedUtgaver = () => KILDER.filter((k) => k in siste);
   const nyesteUtgaver = () => Object.fromEntries(kilderMedUtgaver().map((k) => [k, siste[k]]));
 
-  // Hele familietreet med medlemmene og kildetypene deres, til familiesidene.
+  // Hele familietreet med medlemmene og kildenes typer, til familiesidene.
   function familieoversikt() {
     const felt = ["id", "name", "navn_sprak", "navn_grunnlag", "defined_by", "part_of", "description", "status", "approved", "decisions", "source_groups"];
     const fam = familierekke.map((fid) => Object.fromEntries(felt.map((k) => [k, familier.get(fid)[k] ?? null])));
@@ -461,7 +461,7 @@ const OltyperData = (function () {
           });
       }
       const kilder = KILDER.filter((k) => (typer[k] || []).some((x) => x.fit === "equivalent" && x.gjeldende));
-      // Typisk styrke og farge: medianen av spennene hos kildetypene som beskriver akkurat denne ølstilen
+      // Typisk styrke og farge: medianen av spennene hos kildenes typer som beskriver akkurat denne øltypen
       // (nyeste utgaver først, ellers eldre, ellers alle tilknyttede typer).
       const like = koblinger.filter((l) => l.fit === "equivalent");
       const gjeldende = like.filter((l) => kortType(l.source_style).gjeldende);
@@ -487,7 +487,7 @@ const OltyperData = (function () {
     return { tillegg: ut, kilder: kilderMedUtgaver(), utgaver: nyesteUtgaver() };
   }
 
-  // Alle samlekategorier i catch-alls.json, med kildetypen, familiene og ølstilene de nevner.
+  // Alle samlekategorier i catch-alls.json, med kildens type, familiene og øltypene de nevner.
   function samleroversikt() {
     const ut = [];
     for (const [sid, c] of samlere) {
@@ -592,7 +592,7 @@ const OltyperData = (function () {
     return { id: sid, kilde, har_overganger: kilde in overganger, tidslinje: linje, steg: stegUt, se_ogsaa: seOgsaa };
   }
 
-  // Hele historikken til en kilde, lagt ut som spor: én rad per ølstil gjennom utgavene.
+  // Hele historikken til en kilde, lagt ut som spor: én rad per øltype gjennom utgavene.
   // Et spor følger «continues»; ved deling og sammenslåing fortsetter sporet i den første
   // typen, og de andre får egne spor. Sporene ordnes etter nyeste utgave; et spor som slutter
   // tidligere, settes inn foran typen som fulgte etter det i dets siste utgave.
@@ -863,7 +863,7 @@ const OltyperData = (function () {
   const kildeTil = (sid) => krev(stiler.get(sid), "Ukjent type " + sid).kilde;
 
   return {
-    /* Utgavene, og hvor mange ølstiler, familier, tillegg og samlekategorier som finnes. */
+    /* Utgavene, og hvor mange øltyper, familier, tillegg og samlekategorier som finnes. */
     async utgaver() {
       await klarGrunnlag();
       return { utgaver: G.utgaver, olstiler: G.olstiler, familier: G.familier, tillegg: G.tillegg, samlekategorier: G.samlekategorier };
@@ -886,7 +886,7 @@ const OltyperData = (function () {
     },
     async olstil(bid) {
       await klarOlstiler();
-      return krev(olstil(bid), "Ukjent ølstil " + bid);
+      return krev(olstil(bid), "Ukjent øltype " + bid);
     },
     async familier() { await klarOlstiler(); return familieoversikt(); },
     async tilleggoversikt() { await klarOlstiler(); return tilleggoversikt(); },
@@ -895,8 +895,8 @@ const OltyperData = (function () {
       return krev(tilleggInfo(mid), "Ukjent tillegg " + mid);
     },
     async samlekategorier() { await klarOlstiler(); return samleroversikt(); },
-    /* Eksperiment (Nettsted/eksperiment/README.md): «Test: Numerisk beskrivelse» for en ølstil, eller null
-       når bygget ikke har data/eksperiment.js eller ølstilen ikke har tall. */
+    /* Eksperiment (Nettsted/eksperiment/README.md): «Test: Numerisk beskrivelse» for en øltype, eller null
+       når bygget ikke har data/eksperiment.js eller øltypen ikke har tall. */
     async numerisk(bid) {
       await klarGrunnlag();
       if (!G.eksperiment) return null;

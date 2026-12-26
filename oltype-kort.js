@@ -1,5 +1,5 @@
 /*
- * Øltypekort – lager et visningskort for én øltype fra en utgavefil i
+ * Øltypekort – lager et visningskort for én typedefinisjon fra en utgavefil i
  * formatet i Documentation/editions.md (schema_version 0.1 og 0.2).
  * Tillegg (supplements, 0.2) vises i en egen, merket ramme nederst i kortet.
  *
@@ -138,7 +138,7 @@
     if (stil.parent) {
       const mor = stiler.get(stil.parent);
       const navn = mor ? [mor.code, mor.name].filter(Boolean).join(" ") : stil.parent;
-      venstre.append(el("div", "ok-forelder", "Understil av " + navn));
+      venstre.append(el("div", "ok-forelder", "Undertype av " + navn));
     }
     if (stil.tags && stil.tags.length) {
       const boks = el("div", "ok-stikkord");
