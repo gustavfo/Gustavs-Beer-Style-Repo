@@ -1,7 +1,5 @@
 # Øltyper
 
-Et statisk nettsted for å bla i, søke i og sammenligne øltypedefinisjoner fra Norbrygg, SHBF, Danske Øldommere, BJCP, Brewers Association, CAMRA og Deutscher Brauer-Bund.
+Nettstedet har flyttet til <https://beer-styles.foseid.no/>.
 
-Siden ligger på <https://gustavfo.github.io/Gustavs-Beer-Style-Repo/>.
-
-Filene her er bygget av `Webserver/bygg.py --uten-status` og skal ikke redigeres for hånd.
+`index.html` her sender besøkende fra den gamle adressen, <https://gustavfo.github.io/Gustavs-Beer-Style-Repo/>, videre til samme side på den nye. De andre filene er den siste utgaven som lå her, og oppdateres ikke lenger.
