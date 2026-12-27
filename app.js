@@ -291,8 +291,11 @@
 
   // ------------------------------------------------------------ forside
 
+  // Forsiden: et stort søkefelt i tillegg til det i toppen, familiene og søk på tall.
+  // Kildene og utgavene står i venstre kolonne; der den er skjult (smal skjerm), står de nederst på siden.
   function visForside() {
     settAktiv(null, null);
+    fyllSokefelt(new URLSearchParams());
     document.title = "Øltyper";
     const perKilde = new Map();
     utgaver.forEach((u) => {
@@ -307,27 +310,138 @@
         h("div", { class: "meta" }, `${liste.length} utgave${liste.length > 1 ? "r" : ""} · ${SPRAK[nyeste.sprak] || nyeste.sprak} · ${nyeste.antall} typer i ${nyeste.id.split("-").pop()}`),
         h("div", { class: "aar" }, liste.map((u) => h("a", { href: utgaveHref(u.id), title: u.antall + " typer" }, u.id.split("-").pop())))));
     });
-    const totalt = utgaver.reduce((n, u) => n + u.antall, 0);
-    vis(h("div", { class: "innhold" },
-      h("h1", null, "Øltypedefinisjoner"),
-      h("div", { class: "under-tittel" }, `${utgaver.length} utgaver fra ${perKilde.size} kilder, til sammen ${totalt} typeoppføringer.`),
-      h("p", { class: "tips" }, "Søk i feltet øverst (trykk / for å gå dit), eller velg en utgave. Søket finner navn, koder, beskrivelser og eksempeløl, og under Filtre kan du for eksempel finne alle typer der 6 % alkohol og 40 IBU er innenfor spennet. I en type viser piltastene ← og → forrige og neste type i utgaven."),
-      utgaveInfo.olstiler ? h("div", { class: "kildekort" }, h("div", null,
-        h("h3", null, h("a", { href: "#/fam" }, "Øltyper på tvers av kildene")),
-        h("div", { class: "meta" }, `${utgaveInfo.olstiler} øltyper i ${utgaveInfo.familier} familier og opphav`),
-        h("div", { class: "tips", style: "font-size:13px" }, "Samme øltype hos ulike kilder, ordnet i familier som bock, IPA og surøl.")),
-        utgaveInfo.tillegg ? h("div", null,
-          h("h3", null, h("a", { href: "#/mod" }, "Tillegg")),
-          h("div", { class: "meta" }, `${utgaveInfo.tillegg} tillegg`),
-          h("div", { class: "tips", style: "font-size:13px" }, "Det kildene legger til eller gjør med en grunnøl: frukt, krydder, fat, røyk, sterkere eller svakere.")) : null,
-        utgaveInfo.samlekategorier ? h("div", null,
-          h("h3", null, h("a", { href: "#/saml" }, "Samlekategorier")),
-          h("div", { class: "meta" }, `${utgaveInfo.samlekategorier} typer`),
-          h("div", { class: "tips", style: "font-size:13px" }, "Kildenes plass for øl som ikke har en egen type, og hvilke familier og øltyper de samler.")) : null) : null,
-      h("div", { class: "kildekort" }, kort),
-      h("div", { class: "kildekort" }, h("div", { class: "bred" },
-        h("h3", null, h("a", { href: "#/mcp" }, "Bruk typedefinisjonene med KI")),
-        h("div", { class: "tips", style: "font-size:13px" }, "En åpen MCP-server lar deg spørre om øltypene med egne ord i et KI-verktøy: sammenligne kilder, plassere en oppskrift eller se hva som er endret mellom utgaver.")))));
+    const sokHref = (p) => "#/s?" + new URLSearchParams(p).toString();
+
+    // Søk i tekst
+    const felt = h("input", { type: "search", id: "forside-q", placeholder: "Navn, kode, tekst eller eksempeløl", "aria-label": "Søk", autocomplete: "off" });
+    const ikon = $("#sokeskjema svg").cloneNode(true);
+    const tekstsok = h("form", { class: "fs-sok", role: "search", onsubmit: (e) => {
+      e.preventDefault();
+      if (!felt.value.trim()) return felt.focus();
+      q.value = felt.value;   // samme søk som i toppen, med filtrene som er valgt der
+      location.hash = "#/s?" + sokeParametre().toString();
+    } }, ikon, felt, h("button", { type: "submit", class: "fs-knapp" }, "Søk"));
+
+    const { panel, start } = tallpanel(sokHref);
+    const familier = h("div", { class: "fs-familier" });
+    vis(h("div", { class: "innhold fs" },
+      h("h1", null, "Finn en øltype"),
+      h("p", { class: "tips" }, `Søk i typedefinisjonene fra ${perKilde.size} kilder.`),
+      tekstsok,
+      h("div", { class: "fs-prov tips" }, "Prøv", ["sitrus", "brett"].map((x) => h("a", { href: sokHref({ q: x }) }, x))),
+      utgaveInfo.olstiler ? [
+        h("h2", null, "Bla i familiene"),
+        familier,
+        h("p", null, h("a", { href: "#/fam" }, "Hele oversikten med styrke, opphav og kilder")),
+        panel] : null,
+      h("div", { class: "fs-smal" },
+        h("h2", null, "Kilder og utgaver"),
+        h("div", { class: "kildekort" }, kort),
+        h("p", null,
+          utgaveInfo.tillegg ? [h("a", { href: "#/mod" }, "Tillegg"), " · "] : null,
+          utgaveInfo.samlekategorier ? h("a", { href: "#/saml" }, "Samlekategorier") : null)),
+      h("section", { class: "fs-ki" },
+        h("div", null,
+          h("h2", null, "Spør med egne ord"),
+          h("p", null, "Koble typedefinisjonene til et KI-verktøy, og be det sammenligne kilder, plassere en oppskrift eller finne ut hva som er endret mellom utgaver.")),
+        h("a", { class: "fs-knapp", href: "#/mcp" }, "Slik kobler du til"))));
+    window.scrollTo(0, 0);
+    if (utgaveInfo.olstiler) { hentFamilier().then((d) => tegnForsideFamilier(familier, d)).catch(feil); start(); }
+  }
+
+  // «Har du tallene?»: fra og til for hvert tall, og øltypene som passer, mens man skriver.
+  // Ett utfylt felt gir akkurat det tallet. Tallene huskes til siden lastes på nytt.
+  const TALLFELT = [["abv", "Alkohol", "%", "4,5", "5,5"], ["ibu", "Bitterhet", "IBU", "30", "40"], ["ebc", "Farge", "EBC", "8", "14"], ["og", "Startstyrke", "OG", "1048", "1056"]];
+  let forsideTall = {};
+  function tallpanel(sokHref) {
+    let nr = 0, timer = null, alle = false;
+    const felt = TALLFELT.map(([k, navn, enhet, ...eks]) => {
+      const inn = eks.map((e, i) => h("input", { type: "text", inputmode: "decimal", placeholder: e, autocomplete: "off",
+        "aria-label": `${navn} ${i ? "til" : "fra"} (${enhet})`, value: (forsideTall[k] || [])[i] || null, oninput: () => endret(250) }));
+      const prove = h("span", { class: "fs-prove", hidden: true });
+      const ramme = h("div", { class: "fs-spenn" }, inn[0], h("span", { "aria-hidden": "true" }, "–"), inn[1], prove, h("span", { class: "enhet" }, enhet));
+      return { k, navn, inn, prove, ramme };
+    });
+    const svar = h("div", { class: "fs-svar", "aria-live": "polite" });
+    const nullstill = h("button", { type: "button", class: "lenkeknapp", onclick: () => { tom(felt); felt[0].inn[0].focus(); } }, "Nullstill");
+    const tom = (liste) => { liste.forEach((f) => f.inn.forEach((x) => (x.value = ""))); endret(0); };
+    const verdier = () => {
+      const p = {};
+      for (const f of felt) {
+        const v = f.inn.map((x) => x.value.trim()).filter((x) => OltyperData.lesTall(f.k, x));
+        if (v.length) p[f.k] = v.join("-");
+      }
+      return p;
+    };
+    function endret(vent) {
+      const n = ++nr;
+      clearTimeout(timer);
+      alle = false;
+      const p = verdier();
+      felt.forEach((f) => {
+        forsideTall[f.k] = f.inn.map((x) => x.value);
+        f.ramme.classList.toggle("valgt", !!p[f.k]);
+      });
+      const farge = felt.find((f) => f.k === "ebc"), spenn = OltyperData.lesTall("ebc", p.ebc || "");
+      farge.prove.hidden = !spenn;
+      if (spenn) farge.prove.style.background = `linear-gradient(90deg, ${OltypeKort.srmFarge(spenn[0])} 50%, ${OltypeKort.srmFarge(spenn[1])} 50%)`;
+      nullstill.hidden = !felt.some((f) => f.inn.some((x) => x.value));
+      if (!Object.keys(p).length) {
+        svar.replaceChildren(h("strong", null, "Ingen tall ennå"), h("p", { class: "tips" }, "Øltypene som passer, kommer fram her mens du skriver."));
+        return;
+      }
+      timer = setTimeout(async () => {
+        try {
+          const [d, fd] = await Promise.all([OltyperData.finnOltyper(p), hentFamilier()]);
+          const uten = d.antall ? [] : await Promise.all(felt.filter((f) => p[f.k]).map(async (f) => {
+            const q2 = { ...p };
+            delete q2[f.k];
+            return { f, antall: Object.keys(q2).length ? (await OltyperData.finnOltyper(q2)).antall : 0 };
+          }));
+          if (n === nr) tegnSvar(d, fd, p, uten.filter((u) => u.antall));
+        } catch (e) {
+          if (n === nr) svar.replaceChildren(h("p", { class: "feilmelding" }, "Noe gikk galt: " + (e && e.message ? e.message : e)));
+        }
+      }, vent);
+    }
+    const antallTekst = (a) => `${a} ${a === 1 ? "øltype" : "øltyper"}`;
+    function tegnSvar(d, fd, p, uten) {
+      const rader = (alle ? d.treff : d.treff.slice(0, 5)).map((t) => {
+        const prove = h("span", { class: "fs-olfarge" });
+        if (t.ebc != null) prove.style.background = OltypeKort.srmFarge(t.ebc);
+        const fam = fd.familier.find((f) => f.id === familieKjedeIder(fd.familier, t.primaer)[0]);
+        return h("a", { class: "fs-treff", href: olHref(t.id) }, prove,
+          h("span", { class: "navn" }, t.navn, fam ? h("small", null, fam.name) : null),
+          h("span", { class: "hos" }, `hos ${t.hos} av ${t.av} ${t.av === 1 ? "kilde" : "kilder"}`));
+      });
+      svar.replaceChildren(
+        h("strong", null, d.antall ? antallTekst(d.antall) + " passer" : "Ingen øltype passer på alle tallene"),
+        ...(uten.length ? [h("p", { class: "tips" }, "Prøv uten ett av tallene:"),
+          h("div", { class: "knapperad" }, uten.map((u) => h("button", { type: "button", class: "knapp", onclick: () => { tom([u.f]); u.f.inn[0].focus(); } }, `Uten ${u.f.navn.toLowerCase()}: ${antallTekst(u.antall)}`)))] : []),
+        ...rader,
+        h("div", { class: "fs-videre" },
+          d.antall > rader.length ? h("button", { type: "button", class: "lenkeknapp", onclick: () => { alle = true; tegnSvar(d, fd, p, uten); } }, "Vis alle " + d.antall) : null,
+          d.antall ? h("a", { href: sokHref(p) }, "Se kildenes typer") : null));
+    }
+    const panel = h("section", { class: "fs-panel" },
+      h("div", { class: "fs-panelhode" },
+        h("div", null, h("h2", null, "Har du tallene?"), h("p", { class: "tips" }, "Skriv ett tall, eller fra og til. Du trenger ikke å fylle ut alt.")), nullstill),
+      h("div", { class: "fs-tall" }, felt.map((f) => h("div", { role: "group", "aria-label": f.navn }, f.navn, f.ramme))),
+      svar);
+    return { panel, start: () => endret(0) };
+  }
+
+  // De øverste familiene (ikke opphav) med farger, lysest til mørkest, og antall øltyper.
+  function tegnForsideFamilier(boks, d) {
+    boks.replaceChildren(...d.familier.filter((f) => !erOpphav(f) && !(f.part_of || []).length).map((f) => {
+      const { primaer } = medlemmer(d, f.id);
+      const vifte = h("span", { class: "fo-farger" });
+      primaer.filter((x) => x.ebc && x.ebc[0] != null && x.ebc[1] != null)
+        .map((x) => (x.ebc[0] + x.ebc[1]) / 2).sort((x, y) => x - y)
+        .forEach((e) => { const s = h("span"); s.style.background = OltypeKort.srmFarge(e); vifte.append(s); });
+      return h("a", { href: famHref(f.id) }, vifte, h("span", { class: "navn" }, f.name),
+        h("span", { class: "antall", title: primaer.length + " øltyper" }, primaer.length));
+    }));
   }
 
   // ------------------------------------------------------------ utgave
@@ -599,82 +713,6 @@
     if (!fit || fit === "equivalent") return null;
     return h("span", { class: "merke fit", title: "Kildens type " + FIT_TEKST[fit] }, FIT[fit] || fit);
   }
-
-  // ------------------------------------------------------------ eksperiment
-  // «Test: Numerisk beskrivelse» på øltypesidene. Dataene er en frossen kopi i
-  // Nettsted/eksperiment/ (se README.md der) og finnes bare når bygget fant numerisk.json.
-  // Uten dem gir OltyperData.numerisk null, og ingenting vises.
-  const NUM_SEKSJON = { aroma: "A", flavor: "S", malt: "M", hops: "H", bitterness: "B", fermentation: "G" };
-  const NUM_SEKSJON_NAVN = { aroma: "aroma", flavor: "smak", malt: "malt", hops: "humle", bitterness: "bitterhet", fermentation: "gjæring" };
-  const NUM_MAATE = { typical: "gjerne", optional: "kan", conditional: "betinget" };
-
-  function numeriskVerdi(e) {
-    if (e.forbud) return "forbud";
-    if (e.tak) return "under " + e.max;
-    if (e.max == null) return "nevnt";
-    return e.min === e.max ? String(e.min) : e.min + "–" + e.max;
-  }
-
-  function numeriskStrek(e) {
-    if (e.max == null) return null;
-    const fra = e.forbud || e.tak ? 0 : e.min, til = e.max;
-    return h("span", { class: "num-strek" + (e.tak ? " num-tak" : "") + (e.forbud ? " num-forbud" : "") },
-      h("i", { style: `left:${Math.min(fra * 10, 94)}%;width:${Math.max(6, (til - fra) * 10)}%` }));
-  }
-
-  function numeriskCelle(liste) {
-    // Like verdier i flere seksjoner (aroma og smak) slås sammen: «A S 2–4».
-    const grupper = new Map();
-    for (const e of liste || []) {
-      const nokkel = numeriskVerdi(e) + "|" + (e.maate || "");
-      if (!grupper.has(nokkel)) grupper.set(nokkel, []);
-      grupper.get(nokkel).push(e);
-    }
-    return h("td", { class: "num-celle" }, [...grupper.values()].map((g) => {
-      const e = g[0];
-      const tittel = g.map((x) => (NUM_SEKSJON_NAVN[x.s] || x.s) + (x.ord ? " (" + x.ord + ")" : "") + ": «" + x.sitat + "»").join("\n");
-      return h("div", { class: "num-verdi" + (e.forbud ? " num-forbudt" : ""), title: tittel },
-        h("span", { class: "num-seksjon" }, [...new Set(g.map((x) => NUM_SEKSJON[x.s] || x.s))].join(" ")),
-        numeriskStrek(e),
-        h("span", { class: "num-tall" }, numeriskVerdi(e)),
-        e.maate ? h("span", { class: "num-maate" }, NUM_MAATE[e.maate] || e.maate) : null);
-    }));
-  }
-
-  function numeriskKort(num, kilder) {
-    const rekke = num.kilder.slice().sort((a, b) => kilder.indexOf(a.kilde) - kilder.indexOf(b.kilde));
-    const navn = (id) => (num.begreper[id] || {}).navn || id;
-    const rader = [];
-    let gruppe = null;
-    for (const r of num.rader) {
-      // Overskrift for gruppen (toppbegrepet), men ikke når gruppen bare er begrepet selv
-      if (r.gruppe !== gruppe) {
-        gruppe = r.gruppe;
-        const iGruppe = num.rader.filter((x) => x.gruppe === gruppe);
-        if (iGruppe.length > 1 || iGruppe[0].begrep !== gruppe)
-          rader.push(h("tr", { class: "num-gruppe" }, h("td", { colspan: rekke.length + 1 }, navn(gruppe))));
-      }
-      const dybde = ((num.begreper[r.begrep] || {}).sti || [r.begrep]).length - 1;
-      rader.push(h("tr", null,
-        h("td", { class: "num-begrep", style: dybde ? `padding-left:${8 + dybde * 14}px` : null, title: (num.begreper[r.begrep] || {}).en }, navn(r.begrep)),
-        rekke.map((k) => numeriskCelle(r.celler[k.stil]))));
-    }
-    return h("details", { class: "detaljkort numerisk" },
-      h("summary", null, "Test: Numerisk beskrivelse"),
-      h("div", { class: "detaljinnhold" },
-        h("p", { class: "tips", style: "font-size:13px;margin:0 0 8px" },
-          "Eksperiment. Tallene er avledet av kildenes mengdeord («fraværende», «svak», «low», «medium» …) etter skalaen i ",
-          num.meta.skala, ", fra 0 til 10. De er en rangering, ikke en måling. «under» er et tak, «forbud» betyr at kilden sier det ikke skal forekomme, og «nevnt» at kilden nevner det uten mengdeord. ",
-          "A = aroma, S = smak; M, H, B og G er BAs malt, humle, bitterhet og gjæring. Hold musa over en verdi for kildens ordlyd. ",
-          "Forslagene er ikke gjennomgått. Generert " + num.meta.generert + "."),
-        h("div", { class: "tabellramme" }, h("table", { class: "famkart num-tabell" },
-          h("thead", null, h("tr", null, h("th", { class: "num-begrep" }, "Begrep"),
-            rekke.map((k) => h("th", { class: "num-kilde" },
-              h("a", { href: typeHref(k.stil), title: k.navn || k.stil }, k.kilde + (k.kode ? " " + k.kode : "")), fitMerke(k.fit))))),
-          h("tbody", null, rader)))));
-  }
-
-
 
   // «A», «A og B», «A, B og C»
   function ogListe(deler) {
@@ -1018,9 +1056,6 @@
       kortknapp.remove();
     });
     deler.push(h("div", { class: "knapperad ikke-utskrift", style: "margin:24px 0 14px" }, kortknapp));
-    // Eksperiment: vises bare når bygget har tatt med Nettsted/eksperiment (se numeriskKort)
-    const num = await OltyperData.numerisk(bid).catch(() => null);
-    if (num) deler.push(numeriskKort(num, kilder));
     if (detaljer.length) deler.push(h("details", { class: "detaljkort" }, h("summary", null, "Detaljert informasjon"), h("div", { class: "detaljinnhold" }, detaljer)));
     vis(topp, h("div", { class: "innhold bred" }, deler), kortboks);
     window.scrollTo(0, 0);
@@ -1752,18 +1787,17 @@
     $("#filterantall").textContent = n ? String(n) : "";
   }
 
+  const harSok = (p) => ["q", "abv", "ibu", "ebc", "og"].some((k) => p.get(k));
+
   let sokTimer = null;
   function sokEndret() {
     oppdaterFilterantall();
     clearTimeout(sokTimer);
     sokTimer = setTimeout(() => {
       const p = sokeParametre();
-      const harNoe = p.has("q") || ["abv", "ibu", "ebc", "og"].some((k) => p.has(k));
       const ny = "#/s?" + p.toString();
-      if (!harNoe) {
-        if (location.hash.startsWith("#/s")) history.replaceState(null, "", "#/"), ruter();
-        return;
-      }
+      // Et tomt søk blir stående på søkesiden, så siden ikke byttes ut mens man skriver.
+      if (!harSok(p) && !location.hash.startsWith("#/s")) return;
       if (location.hash.startsWith("#/s")) { history.replaceState(null, "", ny); ruter(); }
       else location.hash = ny;
     }, 180);
@@ -1773,6 +1807,10 @@
   async function visSok(p) {
     settAktiv(aktivUtgave, null);
     const nr = ++sokNr;
+    if (!harSok(p)) {
+      document.title = "Søk – Øltyper";
+      return vis(h("div", { class: "innhold" }, h("div", { class: "sokeinfo" }, "Skriv i søkefeltet, eller fyll inn en verdi under Filtre.")));
+    }
     const api = new URLSearchParams(p);
     if (!api.has("nyeste")) api.set("nyeste", "1");
     else api.delete("nyeste");
@@ -1787,8 +1825,8 @@
     if (api.get("nyeste") === "1") beskrivelse.push("i nyeste utgave");
     else beskrivelse.push("i alle utgaver");
     if (p.get("kilder")) beskrivelse.push("fra " + p.get("kilder").split(",").join(", "));
-    const verdier = [["abv", "% alkohol"], ["ibu", "IBU"], ["ebc", "EBC"], ["og", "OG"]].filter(([k]) => p.get(k)).map(([k, e]) => p.get(k) + " " + e);
-    if (verdier.length) beskrivelse.push("med " + verdier.join(", ") + " innenfor spennet");
+    const verdier = [["abv", "% alkohol"], ["ibu", "IBU"], ["ebc", "EBC"], ["og", "OG"]].filter(([k]) => p.get(k)).map(([k, e]) => p.get(k).replace(/\s*[-–—]\s*/, "–") + " " + e);
+    if (verdier.length) beskrivelse.push(verdier.some((v) => v.includes("–")) ? "der spennet overlapper " + verdier.join(", ") : "med " + verdier.join(", ") + " innenfor spennet");
 
     const info = h("div", { class: "sokeinfo" },
       d.antall ? `${d.antall} treff ${beskrivelse.join(" ")}` + (d.antall > d.treff.length ? `, viser de ${d.treff.length} beste` : "") + "." : `Ingen treff ${beskrivelse.join(" ")}.`);
@@ -1831,6 +1869,7 @@
       ol = [h("div", { class: "sokeinfo" }, `${d.olstiler.length} ${d.olstiler.length === 1 ? "øltype" : "øltyper"} på tvers av kildene.`), olListe];
     }
     vis(h("div", { class: "innhold" }, ol, info, d.treff.length ? liste : null));
+    window.scrollTo(0, 0);
   }
 
   // ------------------------------------------------------------ MCP-serveren
@@ -1889,31 +1928,7 @@
 
   // ------------------------------------------------------------ ruting
 
-  // Sidevisninger til Google Tag Manager. Siden bytter innhold med adressen etter «#», og det
-  // regner ikke Google Analytics som en ny side. Hver visning sendes derfor som hendelsen
-  // «sidebytte», med en adresse der «#/» er tatt bort (…/t/NB-2025:12A), så rapportene får
-  // én side per type, øltype og søk. Venter litt, så et søk som skrives inn, blir én visning.
-  // dataLayer finnes bare når Tag Manager er lastet (på nett, ikke fra disken).
-  let sidebytteTimer = null;
-  function meldSidebytte() {
-    if (!window.dataLayer) return;
-    clearTimeout(sidebytteTimer);
-    sidebytteTimer = setTimeout(() => {
-      const rest = (location.hash || "#/").replace(/^#\/?/, "");
-      const mappe = location.pathname.replace(/index\.html$/, "").replace(/\/?$/, "/");
-      window.dataLayer.push({
-        event: "sidebytte",
-        side_adresse: location.origin + mappe + rest,
-        side_tittel: document.title,
-      });
-    }, 1000);
-  }
-
   async function ruter() {
-    try { await visRute(); } finally { meldSidebytte(); }
-  }
-
-  async function visRute() {
     const hash = location.hash || "#/";
     try {
       if (hash.startsWith("#/s?") || hash === "#/s") {
@@ -1964,7 +1979,10 @@
     Object.values(FILTRE).forEach((f) => f.addEventListener(f.type === "checkbox" ? "change" : "input", sokEndret));
     $("#filterknapp").addEventListener("click", (e) => {
       const f = $("#filtre");
-      f.hidden = !f.hidden;
+      // På smale skjermer står filtrene øverst på siden: rull dit hvis de ikke synes.
+      const borte = !f.hidden && f.getBoundingClientRect().bottom <= $(".topp").offsetHeight;
+      if (!borte) f.hidden = !f.hidden;
+      if (!f.hidden && f.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
       e.currentTarget.setAttribute("aria-expanded", String(!f.hidden));
     });
     $("#nullstill").addEventListener("click", () => {

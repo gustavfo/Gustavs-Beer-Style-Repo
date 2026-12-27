@@ -5,7 +5,6 @@
      data/utgave/<utgave>.js     en hel utgave (formatet i Documentation/editions.md)
      data/overganger/<kilde>.js  overgangene mellom utgavene til en kilde (Documentation/transitions.md)
      data/olstiler.js            øltyper, familier, samlekategorier og tillegg (Documentation/beer-styles.md m.fl.)
-     data/eksperiment.js         bare når Nettsted/eksperiment/numerisk.json finnes: «Test: Numerisk beskrivelse»
 
    Hver fil kaller oltyperData(navn, innhold). Det virker også når siden åpnes rett fra disken. */
 const OltyperData = (function () {
@@ -712,15 +711,72 @@ const OltyperData = (function () {
     return indekser.get(uid);
   }
 
-  function innenfor(stats, felt, x) {
+  // Ett tall eller et intervall («6», «5,5-6,5») som [fra, til], eller null.
+  function lesTall(nokkel, tekst) {
+    const m = /^\s*(\d+(?:[.,]\d+)?)\s*(?:[-–—]\s*(\d+(?:[.,]\d+)?)\s*)?$/.exec(tekst);
+    if (!m) return null;
+    const tall = [m[1], m[2] ?? m[1]].map((s) => {
+      const x = Number(s.replace(",", "."));
+      if ((nokkel !== "og" && nokkel !== "fg") || x <= 2) return x;
+      return x >= 500 ? x / 1000 : 1 + x / 1000;  // 1050 → 1,050 og 50 → 1,050
+    });
+    return [Math.min(...tall), Math.max(...tall)];
+  }
+
+  function lesTallfilter(les) {
+    return [["abv", "abv"], ["ibu", "ibu"], ["ebc", "color"], ["og", "og"], ["fg", "fg"]]
+      .map(([nokkel, felt]) => [felt, lesTall(nokkel, les(nokkel))]).filter(([, spenn]) => spenn);
+  }
+
+  // Typens spenn som [fra, til], med åpne grenser som uendelig, eller null uten tall.
+  function typespenn(stats, felt) {
     const p = stats[felt];
-    if (!p) return false;
+    if (!p) return null;
     const lo = (felt === "color" ? p.ebc_min : p.min) ?? null;
     const hi = (felt === "color" ? p.ebc_max : p.max) ?? null;
-    if (lo === null && hi === null) return false;
-    if (lo !== null && x < lo - 1e-9) return false;
-    if (hi !== null && x > hi + 1e-9) return false;
-    return true;
+    if (lo === null && hi === null) return null;
+    return [lo ?? -Infinity, p.open_max ? Infinity : hi ?? Infinity];
+  }
+
+  function overlapper(stats, felt, [fra, til]) {
+    const s = typespenn(stats, felt);
+    return !!s && til >= s[0] - 1e-9 && fra <= s[1] + 1e-9;
+  }
+
+  // Hvor stor del av intervallene typen dekker, 0–1. Et enkelt tall er enten dekket eller ikke.
+  function dekning(stats, filter) {
+    return filter.reduce((p, [felt, [fra, til]]) => {
+      if (til - fra < 1e-9) return p;
+      const s = typespenn(stats, felt);
+      return p * Math.max(0, Math.min(til, s[1]) - Math.max(fra, s[0])) / (til - fra);
+    }, 1);
+  }
+
+  /* Øltypene som passer på tallene (abv, ibu, ebc, og, fg; tall eller intervall): minst én kildes
+     nyeste type for akkurat denne øltypen overlapper alle. Best dekning hos flest kilder først. */
+  async function finnOltyper(p) {
+    await klarOlstiler();
+    const filter = lesTallfilter((k) => String(p[k] ?? ""));
+    if (!filter.length) return { antall: 0, treff: [] };
+    const stats = new Map();
+    (await Promise.all(Object.values(nyesteUtgaver()).map(hentIndeks))).flat().forEach((r) => stats.set(r.id, r.stats));
+    const treff = [];
+    for (const o of familieoversikt().olstiler) {
+      let hos = 0, av = 0, poeng = 0;
+      for (const typer of Object.values(o.typer)) {
+        const like = typer.filter((t) => t.fit === "equivalent" && t.gjeldende && stats.has(t.id)).map((t) => stats.get(t.id));
+        if (!like.length) continue;
+        av++;
+        const passer = like.filter((s) => filter.every(([felt, spenn]) => overlapper(s, felt, spenn)));
+        if (!passer.length) continue;
+        hos++;
+        poeng += Math.max(...passer.map((s) => dekning(s, filter)));
+      }
+      const ebc = o.ebc && o.ebc[0] != null && o.ebc[1] != null ? (o.ebc[0] + o.ebc[1]) / 2 : null;
+      if (hos) treff.push({ id: o.id, navn: o.navn, primaer: o.primaer, ebc, hos, av, poeng });
+    }
+    treff.sort((a, b) => b.poeng - a.poeng || b.hos - a.hos || a.av - b.av);
+    return { antall: treff.length, treff };
   }
 
   // Kompakte tall til listene. Har typen ikke fargetall, men en farge avledet av
@@ -762,7 +818,7 @@ const OltyperData = (function () {
 
   /* Søk i typene. p er et URLSearchParams eller et vanlig objekt med
      q, i ("navn" eller "alt"), kilder (kommadelt), utgave, nyeste ("1"), vanlige ("1"),
-     abv, ibu, ebc, og, fg (verdi som skal ligge innenfor typens spenn) og grense. */
+     abv, ibu, ebc, og, fg (et tall innenfor typens spenn, eller et intervall som overlapper det) og grense. */
   async function sok(p) {
     const les = (k) => String((typeof p.get === "function" ? p.get(k) : p[k]) ?? "");
     await klarGrunnlag();
@@ -775,15 +831,7 @@ const OltyperData = (function () {
     const vanlige = les("vanlige") === "1";
     const grense = /^\s*[+-]?\d+\s*$/.test(les("grense")) ? Math.max(1, Math.min(parseInt(les("grense"), 10), 2000)) : 300;
 
-    const tallfilter = [];
-    for (const [nokkel, felt] of [["abv", "abv"], ["ibu", "ibu"], ["ebc", "color"], ["og", "og"], ["fg", "fg"]]) {
-      const v = les(nokkel).trim().replace(",", ".");
-      if (!v) continue;
-      let x = Number(v);
-      if (Number.isNaN(x)) continue;
-      if ((nokkel === "og" || nokkel === "fg") && x > 2) x = 1 + x / 1000;  // 1050 → 1.050
-      tallfilter.push([felt, x]);
-    }
+    const tallfilter = lesTallfilter(les);
 
     if (!termer.length && !tallfilter.length) return { treff: [], antall: 0, termer: [] };
 
@@ -801,7 +849,7 @@ const OltyperData = (function () {
     const treff = [];
     for (const r of indeks) {
       if (vanlige && r.kind) continue;
-      if (!tallfilter.every(([felt, x]) => innenfor(r.stats, felt, x))) continue;
+      if (!tallfilter.every(([felt, spenn]) => overlapper(r.stats, felt, spenn))) continue;
 
       let poeng = 1, hvor = null;
       if (termer.length) {
@@ -870,6 +918,8 @@ const OltyperData = (function () {
     },
     utgave: hentUtgave,
     sok,
+    lesTall,
+    finnOltyper,
     async historikk(sid) {
       await klarGrunnlag();
       await klarOverganger(kildeTil(sid));
@@ -895,15 +945,6 @@ const OltyperData = (function () {
       return krev(tilleggInfo(mid), "Ukjent tillegg " + mid);
     },
     async samlekategorier() { await klarOlstiler(); return samleroversikt(); },
-    /* Eksperiment (Nettsted/eksperiment/README.md): «Test: Numerisk beskrivelse» for en øltype, eller null
-       når bygget ikke har data/eksperiment.js eller øltypen ikke har tall. */
-    async numerisk(bid) {
-      await klarGrunnlag();
-      if (!G.eksperiment) return null;
-      const d = await hentFil("eksperiment");
-      const o = d.olstiler[bid];
-      return o ? Object.assign({ meta: d.meta, begreper: d.begreper }, o) : null;
-    },
     /* Bare for testene: bytt ut hvordan skriptfilene hentes. */
     _lastMed(f) { lastSkript = f; },
   };
